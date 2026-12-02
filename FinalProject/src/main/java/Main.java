@@ -1,15 +1,14 @@
-import gui.NavigationPanel;
-import structures.HospitalGraph;
-
 import java.io.IOException;
 
-import controller.*;
+import controller.DashboardController;
+import controller.NavigationController;
+import controller.PatientController;
 import gui.DashboardPanel;
 import gui.MainWindow;
+import gui.NavigationPanel;
 import gui.PatientPanel;
-// The AppData class stores all the data for a session.
-// It is a single object that can be easily serialized for storage.
 import structures.AppData;
+import structures.HospitalGraph;
 
 public class Main {
 
@@ -53,19 +52,17 @@ public class Main {
     }
 
     static AppData openSession() {
-        String filename = window.getFilenameOpen("Open a session");
-        try {
-            AppData ad = AppData.loadFromFile(filename);
-            // Set the session name to only the last part of the file path
-            String[] steps = filename.split(System.getProperty("file.separator"));
-            window.setSessionName(steps[steps.length - 1]);
-            window.setSessionModified(false);
-            return ad;
-        } catch (IOException e) {
-            window.errorDialog("File Load Error", "Failed to load file \"" + filename + "\": " + e.getMessage());
-            return null;
-        }
+    String filename = window.getFilenameOpen("Open a session");
+    try {
+        AppData ad = AppData.loadFromFile(filename);
+        window.setSessionName(new java.io.File(filename).getName());
+        window.setSessionModified(false);
+        return ad;
+    } catch (IOException e) {
+        window.errorDialog("File Load Error", "Failed to load file \"" + filename + "\": " + e.getMessage());
+        return null;
     }
+}
 
     static void saveSession() {
         // If there is no filename already, then the user must provide one
@@ -92,9 +89,7 @@ public class Main {
             sessionFilename = sessionFilename + ".json";
 
         // Rename the window
-        String[] steps = sessionFilename.split(System.getProperty("file.separator"));
-        window.setSessionName(steps[steps.length - 1]);
-
+        window.setSessionName(new java.io.File(sessionFilename).getName());
         // Actually save
         saveSession();
     }
