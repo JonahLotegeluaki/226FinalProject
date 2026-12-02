@@ -1,6 +1,8 @@
 import java.io.IOException;
+import java.io.File;
 
 import controller.*;
+import gui.CarePanel;
 import gui.DashboardPanel;
 import gui.MainWindow;
 import gui.NavigationPanel;
@@ -13,7 +15,6 @@ public class Main {
     private static MainWindow window;
     private static AppData ad;
     private static CareController ctCare;
-    private static HospitalGraph graph;
     private static DashboardController ctDasboard;
     private static PatientController ctPatient;
     private static NavigationController ctNavigation;
@@ -28,12 +29,16 @@ public class Main {
             ctDasboard.updateDashboard();
         });
         ad = new AppData();
-        graph = new HospitalGraph();
+        System.out.println(ad.graph);
 
         window.getOpenMenuItem().addActionListener(e -> {
-            ad = openSession();
+        AppData loadedData = openSession();
+
+        if (loadedData != null) {
+            ad = loadedData;
             reloadControllers();
-        });
+        }
+    });
         window.getSaveMenuItem().addActionListener(e -> saveSession());
         window.getSaveAsMenuItem().addActionListener(e -> saveSessionAs());
         window.getExitMenuItem().addActionListener(e -> System.exit(0));
@@ -45,23 +50,41 @@ public class Main {
         });
 
         // Create controllers
+        ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
         ctDasboard = new DashboardController((DashboardPanel) window.getPanel(0), ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
-        ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), graph);
+        ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), ad.graph);
     }
 
     static AppData openSession() {
         String filename = window.getFilenameOpen("Open a session");
-        try {
-            AppData ad = AppData.loadFromFile(filename);
-            window.setSessionName(new java.io.File(filename).getName());
-            window.setSessionModified(false);
-            return ad;
-        } catch (IOException e) {
-            window.errorDialog("File Load Error", "Failed to load file \"" + filename + "\": " + e.getMessage());
+
+        if (filename == null) {
             return null;
         }
-    }
+
+        try {
+            AppData ad = AppData.loadFromFile(filename);
+
+            if (ad == null) {
+                return null;
+            }
+
+            sessionFilename = filename;
+
+            // Set the session name to only the last part of the file path
+            window.setSessionName(new File(filename).getName());
+            window.setSessionModified(false);
+
+            return ad;
+
+        } catch (IOException e) {
+            window.errorDialog("File Load Error",
+                "Failed to load file \"" + filename + "\": " + e.getMessage());
+            return null;
+            }
+        }
+
 
     static void saveSession() {
         // If there is no filename already, then the user must provide one
@@ -79,16 +102,23 @@ public class Main {
         }
     }
 
-    static void saveSessionAs() {
-        // Select a filename, and then call the save method
-        sessionFilename = window.getFilenameSave("Save the Session");
+     static void saveSessionAs() {
+        String filename = window.getFilenameSave("Save the Session");
+
+        if (filename == null) {
+            return;
+        }
 
         // Make sure it has the proper extension
-        if (!sessionFilename.substring(sessionFilename.length() - 6, sessionFilename.length() - 1).equals(".json"))
-            sessionFilename = sessionFilename + ".json";
+        if (!filename.endsWith(".json")) {
+            filename = filename + ".json";
+        }
+
+        sessionFilename = filename;
 
         // Rename the window
-        window.setSessionName(new java.io.File(sessionFilename).getName());
+        window.setSessionName(new File(sessionFilename).getName());
+
         // Actually save
         saveSession();
     }
@@ -99,6 +129,8 @@ public class Main {
     static void reloadControllers() {
         ctDasboard = new DashboardController((DashboardPanel) window.getPanel(0), ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
+        ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
         ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), ad.graph);
+
     }
 }
