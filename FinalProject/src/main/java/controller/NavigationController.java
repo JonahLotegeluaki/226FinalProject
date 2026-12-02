@@ -31,6 +31,9 @@ public class NavigationController {
     }
 
     public void loadLocations() {
+        if (this.graph == null)
+            return;
+
         panel.getStartRoomBox().removeAllItems();
         panel.getEndRoomBox().removeAllItems();
         List<String> locations = new ArrayList<>(graph.getLocations());
@@ -43,11 +46,15 @@ public class NavigationController {
     }
 
     public void updateGraphCounts() {
+        if (this.graph == null)
+            return;
         panel.getLocationCountLabel().setText("Total Locations: " + graph.getLocationCount());
         panel.getConnectionCountLabel().setText("Total Connections: " + graph.getConnectionCount());
     }
 
     public void calculateRoute() {
+        if (this.graph == null)
+            return;
         String start = (String) panel.getStartRoomBox().getSelectedItem();
         String end = (String) panel.getEndRoomBox().getSelectedItem();
 
