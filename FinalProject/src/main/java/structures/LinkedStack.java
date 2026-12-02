@@ -1,4 +1,5 @@
 package structures;
+import java.util.ArrayList;
 
 public class LinkedStack<T> {
     private class Node {
@@ -45,6 +46,19 @@ public class LinkedStack<T> {
 
     public int size() {
         return size;
+    }
+
+    // Returns the contents of the stack without modifying it
+    public ArrayList<T> toList() {
+        ArrayList<T> items = new ArrayList<>();
+        Node n = top;
+
+        while (n != null) {
+            items.add(n.data);
+            n = n.next;
+        }
+
+        return items;
     }
 
     @Override

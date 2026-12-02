@@ -9,6 +9,7 @@ public class Patient extends Person implements Comparable<Patient> {
     private String assignedRoom;
     private int arrivalHour;
     private String insuranceID;
+    private String assignedStaffID;
 
     public Patient(String patientID, String firstName, String lastName, int age, 
                    String chiefComplaint, int triageLevel, String currentStage, 
@@ -64,9 +65,17 @@ public class Patient extends Person implements Comparable<Patient> {
         return insuranceID;
     }
 
+    public String getAssignedStaffID() {
+        return assignedStaffID;
+    }
+
     // Setters
     public void setPatientID(String patientID) {
         this.patientID = patientID;
+    }
+
+    public void setAssignedStaffID(String assignedStaffID) {
+        this.assignedStaffID = assignedStaffID;
     }
 
     public void setFirstName(String firstName) {

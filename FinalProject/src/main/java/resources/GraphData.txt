@@ -21,3 +21,4 @@ Pharmacy,PatientRooms,0.8
 Chapel,Pharmacy,0.3
 Surgery,Pharmacy,1
 WaitingRoom,ER,0.4
+Storage

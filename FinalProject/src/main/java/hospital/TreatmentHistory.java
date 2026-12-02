@@ -29,6 +29,29 @@ public class TreatmentHistory {
         return allRecords.pop();
     }
 
+    // Returns the treatment history for a specific patient
+    public String displayHistory(String patientID) {
+        StringBuilder sb = new StringBuilder();
+
+        for (TreatmentRecord record : allRecords.toList()) {
+            if (record.getPatientID().equals(patientID)) {
+                sb.append(record.getTimestamp());
+                sb.append(" | ");
+                sb.append(record.getTreatmentName());
+                sb.append(" | Performed by: ");
+                sb.append(record.getPerformedBy());
+                sb.append("\n");
+            }
+        }
+
+        if (sb.length() == 0)
+            return "No treatments recorded.";
+
+        return sb.toString();
+    }
+
+
+
     /**
      * Return the complete log newest-first without changing the stack.
      */

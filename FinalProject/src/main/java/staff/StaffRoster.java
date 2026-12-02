@@ -96,11 +96,27 @@ public class StaffRoster {
         return m;
     }
 
+    // Find a staff member using their ID
+    public StaffMember getStaffById(String staffID) {
+        return findById(staffID);
+    }
+
+    // Record a treatment without increasing staff caseload
+    public void recordTreatment(String patientID, String treatment,
+                                String timestamp, String staffID) {
+        history.addTreatment(patientID, treatment, timestamp, staffID);
+    }
+
+    // Return the treatment history for a specific patient
+    public String getTreatmentHistoryText(String patientID) {
+        return history.displayHistory(patientID);
+    }
+
     // Return the staff member with this staffId, or null if they are not in the roster.
     private StaffMember findById(String staffId) {
         for (Seniority s : Seniority.values())
             for (StaffMember m : (StaffMember[]) tiers.get(s).toArray(new StaffMember[tiers.get(s).size()])) {
-                if (m.getStaffId() == staffId) return m;
+                if (m.getStaffId().equals(staffId)) return m;
             }
         return null;
     }
