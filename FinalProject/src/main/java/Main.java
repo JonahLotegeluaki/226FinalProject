@@ -1,8 +1,6 @@
 import java.io.IOException;
 
-import controller.DashboardController;
-import controller.NavigationController;
-import controller.PatientController;
+import controller.*;
 import gui.DashboardPanel;
 import gui.MainWindow;
 import gui.NavigationPanel;
@@ -53,17 +51,17 @@ public class Main {
     }
 
     static AppData openSession() {
-    String filename = window.getFilenameOpen("Open a session");
-    try {
-        AppData ad = AppData.loadFromFile(filename);
-        window.setSessionName(new java.io.File(filename).getName());
-        window.setSessionModified(false);
-        return ad;
-    } catch (IOException e) {
-        window.errorDialog("File Load Error", "Failed to load file \"" + filename + "\": " + e.getMessage());
-        return null;
+        String filename = window.getFilenameOpen("Open a session");
+        try {
+            AppData ad = AppData.loadFromFile(filename);
+            window.setSessionName(new java.io.File(filename).getName());
+            window.setSessionModified(false);
+            return ad;
+        } catch (IOException e) {
+            window.errorDialog("File Load Error", "Failed to load file \"" + filename + "\": " + e.getMessage());
+            return null;
+        }
     }
-}
 
     static void saveSession() {
         // If there is no filename already, then the user must provide one
