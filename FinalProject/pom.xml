@@ -39,7 +39,6 @@
             <artifactId>miglayout-swing</artifactId>
             <version>11.5.2</version>
         </dependency>
-    </dependencies>
 
         <!-- Source: https://mvnrepository.com/artifact/com.google.code.gson/gson -->
         <dependency>
@@ -47,7 +46,7 @@
             <artifactId>gson</artifactId>
             <version>2.15.0</version>
         </dependency>
-        </dependencies>
+    </dependencies>
     <build>
         <plugins>
             <!-- Maven Compiler Plugin -->
