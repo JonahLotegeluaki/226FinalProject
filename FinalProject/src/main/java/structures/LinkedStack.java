@@ -1,4 +1,6 @@
 package structures;
+import java.util.ArrayList;
+import java.util.List;
 
 public class LinkedStack<T> {
     private class Node {
@@ -58,4 +60,16 @@ public class LinkedStack<T> {
         }
         return sb.toString();
     }
+
+    public List<T> toList() {
+    List<T> records = new ArrayList<>();
+    Node current = top;
+
+    while (current != null) {
+        records.add(current.data);
+        current = current.next;
+    }
+
+    return records;
+}
 }

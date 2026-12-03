@@ -1,14 +1,17 @@
 package structures;
 
-import patient.PatientRegistry;
-import staff.StaffRoster;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
-import com.google.gson.*;
+import com.google.gson.Gson;
 
+import hospital.Appointment;
 import hospital.EmergencyWaitingRoom;
+import patient.PatientRegistry;
+import staff.StaffRoster;
 
 public class AppData {
     public PatientRegistry registry;
@@ -16,11 +19,13 @@ public class AppData {
     public HospitalGraph graph;
     public EmergencyWaitingRoom waitingRoom;
 
+    public List<Appointment> appointments = new ArrayList<>();
+
     public AppData() {
-        registry = null;
-        roster = null;
-        graph = null;
-        waitingRoom = null;
+        registry = new PatientRegistry();
+        roster = new StaffRoster();
+        graph = new HospitalGraph();
+        waitingRoom = new EmergencyWaitingRoom();
     }
 
     // Expects a JSON file to contain data for an 'AppData'

@@ -1,7 +1,8 @@
 package gui;
 
 import java.awt.Font;
-import javax.swing.*;
+
+import javax.swing.JLabel;
 
 /// This class provides helper functions for creating a uniform style across the app.
 /// It also includes scaling methods
