@@ -8,11 +8,9 @@ import gui.MainWindow;
 import gui.NavigationPanel;
 import gui.PatientPanel;
 import structures.AppData;
-import structures.HospitalGraph;
 
 public class Main {
 
-    private static CareController ctCare;
     private static MainWindow window;
     private static AppData ad;
     private static CareController ctCare;
@@ -54,7 +52,7 @@ public class Main {
         ctDasboard = new DashboardController(window, (DashboardPanel) window.getPanel(0), ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
         ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
-        ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), graph);
+        ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), ad.graph);
     }
 
     static AppData openSession() {
