@@ -1,8 +1,10 @@
 import java.io.IOException;
 
+import controller.CareController;
 import controller.DashboardController;
 import controller.NavigationController;
 import controller.PatientController;
+import gui.CarePanel;
 import gui.DashboardPanel;
 import gui.MainWindow;
 import gui.NavigationPanel;
@@ -12,6 +14,7 @@ import structures.HospitalGraph;
 
 public class Main {
 
+    private static CareController ctCare;
     private static MainWindow window;
     private static AppData ad;
     private static HospitalGraph graph;
@@ -46,8 +49,9 @@ public class Main {
         });
 
         // Create controllers
-        ctDasboard = new DashboardController((DashboardPanel) window.getPanel(0), ad);
+        ctDasboard = new DashboardController(window,(DashboardPanel) window.getPanel(0),ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
+        ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
         ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), graph);
     }
 
@@ -98,8 +102,9 @@ public class Main {
     // the controllers need to be regenerated with references
     // to the new registry, roster, etc.
     static void reloadControllers() {
-        ctDasboard = new DashboardController((DashboardPanel) window.getPanel(0), ad);
+        ctDasboard = new DashboardController(window,(DashboardPanel) window.getPanel(0),ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
+        ctCare = new CareController(window,(CarePanel) window.getPanel(2),ad);
         ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), ad.graph);
     }
 }

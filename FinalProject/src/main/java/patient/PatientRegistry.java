@@ -2,8 +2,8 @@ package patient;
 // Switch from using ArrayList to a flat array implementation for patient storage.
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Collections;
+import java.util.List;
 
 public class PatientRegistry {
     // Flat array to store patients and a size field to track the number of stored
@@ -24,7 +24,7 @@ public class PatientRegistry {
         if (size == patientRegistry.length) {
             Patient[] newReg = new Patient[patientRegistry.length + 5];
             // Copy data
-            for (int i = 0; i < patientRegistry.length; i++)
+            for(int i = 0; i < patientRegistry.length; i++)
                 newReg[i] = patientRegistry[i];
             patientRegistry = newReg;
         }
@@ -65,7 +65,7 @@ public class PatientRegistry {
             return false;
         int pos = -1;
         for (int i = 0; i < size; i++)
-            if (patientRegistry[i].getPatientID() == patientID) {
+            if (patientRegistry[i].getPatientID().equalsIgnoreCase(patientID)) {
                 pos = i;
                 break;
             }
@@ -73,8 +73,9 @@ public class PatientRegistry {
             return false; // Fail if ID not found
 
         // Shift remaining elements down, overwriting element to be erased
-        for (int i = pos; i < size; i++)
+        for (int i = pos; i < size - 1; i++)
             patientRegistry[i] = patientRegistry[i + 1];
+        patientRegistry[size - 1] = null;
         size--; // Decrement size
         return true;
     }
@@ -85,15 +86,20 @@ public class PatientRegistry {
      * @param index The index of the patient to remove
      * @return the removed Patient, or null if index is invalid
      */
-    public Patient removePatient(int index) {
-        if (index >= size || index < 0)
-            return null;
-        Patient p = patientRegistry[index];
-        for (int i = index; i < size - 1; i++)
-            patientRegistry[i] = patientRegistry[i + 1];
-        size--;
-        return p;
-    }
+   public Patient removePatient(int index) {
+    if (index >= size || index < 0)
+        return null;
+
+    Patient p = patientRegistry[index];
+
+    for (int i = index; i < size - 1; i++)
+        patientRegistry[i] = patientRegistry[i + 1];
+
+    patientRegistry[size - 1] = null;
+    size--;
+
+    return p;
+}
 
     /**
      * Updates a patient in the registry by matching patientID.
@@ -104,7 +110,7 @@ public class PatientRegistry {
     public boolean updatePatient(Patient updatedPatient) {
         int id = -1;
         for (int i = 0; i < size; i++) {
-            if (patientRegistry[i].getPatientID() == updatedPatient.getPatientID())
+            if (patientRegistry[i].getPatientID().equalsIgnoreCase(updatedPatient.getPatientID()))
                 id = i;
         }
         if (id == -1)

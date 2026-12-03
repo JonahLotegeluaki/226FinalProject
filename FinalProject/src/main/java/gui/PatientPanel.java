@@ -1,10 +1,15 @@
+
 package gui;
 
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
 
-import javax.swing.*;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
 
 public class PatientPanel extends JPanel {
 
@@ -33,33 +38,51 @@ public class PatientPanel extends JPanel {
     private JTextArea addPatientResultArea;
 
     public PatientPanel() {
-        // This panel is laid out with two columns of components
+        // Two-column layout
         GridLayout layout = new GridLayout(1, 2);
         setLayout(layout);
 
         leftPanel = new JPanel();
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
+
         rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
 
-        // Left panel components
+        // LEFT PANEL: Patient Search
         patientSearchLabel = new JLabel("Search Registry", JLabel.CENTER);
         registrySizeLabel = new JLabel("Registry: 0 patients", JLabel.LEFT);
+
         patientSearchBox = new TextBox("Enter Patient ID...");
+
         patientSearchResultArea = new JTextArea(20, 50);
         patientSearchResultArea.setEnabled(false);
-        patientSearchResultArea.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
+        patientSearchResultArea.setFont(
+                new Font(Font.MONOSPACED, Font.BOLD, 16)
+        );
+
         patientSearchResultArea.setText(
-                "  Patient ID:\n        Name:\n         Age:\n   Complaint:\nTriage Level:\n       Stage:\n        Room:\nArrival Hour:\nInsurance ID:");
+                "  Patient ID:\n" +
+                "        Name:\n" +
+                "         Age:\n" +
+                "   Complaint:\n" +
+                "Triage Level:\n" +
+                "       Stage:\n" +
+                "        Room:\n" +
+                "Arrival Hour:\n" +
+                "Insurance ID:"
+        );
+
         searchButton = new JButton("Search");
+
         leftPanel.add(patientSearchLabel);
         leftPanel.add(registrySizeLabel);
         leftPanel.add(patientSearchBox);
         leftPanel.add(searchButton);
         leftPanel.add(patientSearchResultArea);
 
-        // Right panel components
+        // RIGHT PANEL: Add Patient
         patientAddLabel = new JLabel("Add Patient", JLabel.CENTER);
+
         patientIDBox = new TextBox("*Patient ID");
         firstNameBox = new TextBox("*First Name");
         lastNameBox = new TextBox("*Last Name");
@@ -69,10 +92,13 @@ public class PatientPanel extends JPanel {
         stageBox = new TextBox("Process Stage");
         insuranceIDBox = new TextBox("Insurance ID");
         roomBox = new TextBox("Room");
+
         addPatientButton = new JButton("Add Patient");
+
         addPatientResultArea = new JTextArea(20, 50);
         addPatientResultArea.setEnabled(false);
         addPatientResultArea.setText("Patient add results\nPlaceholder");
+
         rightPanel.add(patientAddLabel);
         rightPanel.add(patientIDBox);
         rightPanel.add(firstNameBox);
@@ -90,12 +116,14 @@ public class PatientPanel extends JPanel {
         add(rightPanel);
     }
 
-    // Methods for interacting with the search functionality
+    // Search functionality
     public void setSearchButtonActionListener(ActionListener al) {
-        // First remove the action listeners
         ActionListener[] als = searchButton.getActionListeners();
-        for (ActionListener a : als)
+
+        for (ActionListener a : als) {
             searchButton.removeActionListener(a);
+        }
+
         searchButton.addActionListener(al);
     }
 
@@ -110,8 +138,11 @@ public class PatientPanel extends JPanel {
     // Add Patient functionality
     public void setAddPatientButtonActionListener(ActionListener al) {
         ActionListener[] als = addPatientButton.getActionListeners();
-        for (ActionListener a : als)
+
+        for (ActionListener a : als) {
             addPatientButton.removeActionListener(a);
+        }
+
         addPatientButton.addActionListener(al);
     }
 
