@@ -1,5 +1,4 @@
 package patient;
-import java.lang.IllegalArgumentException;
 
 public class Patient extends Person implements Comparable<Patient> {
     private String patientID;
@@ -114,6 +113,10 @@ public class Patient extends Person implements Comparable<Patient> {
 
     public void setInsuranceID(String insuranceID) {
         this.insuranceID = insuranceID;
+    }
+
+    public void setAssignedStaffID(String assignedStaffID) {
+        this.assignedStaffID = assignedStaffID;
     }
 
     @Override

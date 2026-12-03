@@ -1,285 +1,335 @@
-
 package controller;
 
-import java.awt.event.*;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.NoSuchElementException;
 
-import gui.MainWindow;
 import gui.CarePanel;
+import gui.MainWindow;
+import hospital.TreatmentRecord;
 import patient.Patient;
-import staff.StaffMember;
 import staff.Seniority;
+import staff.StaffMember;
 import structures.AppData;
 
 public class CareController {
 
     private MainWindow window;
+    private CarePanel panel;
+    private AppData ad;
     private Patient selectedPatient;
 
-    public CareController(MainWindow window, CarePanel panel, AppData ad) {
+    public CareController(
+            MainWindow window,
+            CarePanel panel,
+            AppData ad) {
+
         this.window = window;
+        this.panel = panel;
+        this.ad = ad;
 
-        // Set up patient selection
-        panel.setSelectButtonActionListener(
-                selectActionListener(panel, ad));
-
-        // Set up staff assignment
-        panel.setAssignStaffButtonActionListener(
-                assignStaffActionListener(panel, ad));
-
-        // Set up treatment recording
-        panel.setAddTreatmentButtonActionListener(
-                addTreatmentActionListener(panel, ad));
-
-        // Set up patient discharge
-        panel.setDischargeButtonActionListener(
-                dischargeActionListener(panel, ad));
+        panel.setPatientSelectListener(e -> selectPatient());
+        panel.setAssignStaffListener(e -> assignStaff());
+        panel.setUndoAssignmentListener(e -> undoAssignment());
+        panel.setAddTreatmentListener(e -> addTreatment());
+        panel.setDischargeListener(e -> dischargePatient());
     }
 
-    // Select a patient from the registry
-    private ActionListener selectActionListener(CarePanel panel, AppData ad) {
-        return new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
+    private void selectPatient() {
 
-                String patientID = panel.getPatientID();
+        if (ad.registry == null) {
 
-                if (ad.registry == null) {
-                    window.errorDialog(
-                            "Empty Registry",
-                            "There are no patients in the registry.");
-                    return;
-                }
+            window.errorDialog(
+                    "Empty Registry",
+                    "There are no patients in the registry.");
 
-                Patient p = ad.registry.getPatientByID(patientID);
+            return;
+        }
 
-                if (p == null) {
-                    window.errorDialog(
-                            "Patient Not Found",
-                            "The specified patient does not exist.");
-                    return;
-                }
+        String patientID = panel.getPatientID();
 
-                selectedPatient = p;
+        Patient patient = ad.registry.getPatientByID(patientID);
 
-                panel.setCareResult(" ");
-                panel.setDischargeResult(" ");
-                panel.setTreatmentName("");
+        if (patient == null) {
 
-                updatePatientDisplay(panel);
-                updateTreatmentHistory(panel, ad);
+            window.errorDialog(
+                    "Patient Not Found",
+                    "The specified patient does not exist.");
+
+            return;
+        }
+
+        selectedPatient = patient;
+
+        panel.setCareResult(" ");
+        panel.setDischargeResult(" ");
+        panel.setTreatmentName("");
+
+        refreshPatient();
+    }
+
+    private void assignStaff() {
+
+        if (selectedPatient == null) {
+
+            window.errorDialog(
+                    "Patient Error",
+                    "Select a patient first.");
+
+            return;
+        }
+
+        if (isDischarged()) {
+
+            panel.setCareResult(
+                    "Patient has already been discharged.");
+
+            return;
+        }
+
+        if (selectedPatient.getAssignedStaffID() != null) {
+
+            panel.setCareResult(
+                    "Patient already has assigned staff.");
+
+            return;
+        }
+
+        if (ad.roster == null) {
+
+            panel.setCareResult(
+                    "Staff roster is empty.");
+
+            return;
+        }
+
+        try {
+
+            Seniority required = panel.getRequiredSeniority();
+
+            StaffMember staff = ad.roster.assignTreatment(
+                    selectedPatient.getPatientID(),
+                    "Staff assigned",
+                    getTimestamp(),
+                    required);
+
+            selectedPatient.setAssignedStaffID(
+                    staff.getStaffId());
+
+            panel.setCareResult(
+                    "Staff successfully assigned.");
+
+            window.setSessionModified(true);
+
+            refreshPatient();
+
+        } catch (NoSuchElementException ex) {
+
+            panel.setCareResult(
+                    "No qualified staff members available.");
+        }
+    }
+
+    private void undoAssignment() {
+
+        TreatmentRecord record = ad.roster.undoLastAssignmentRecord();
+
+        if (record == null) {
+
+            panel.setCareResult(
+                    "There are no staff assignments to undo.");
+
+            return;
+        }
+
+        Patient patient = ad.registry == null
+                ? null
+                : ad.registry.getPatientByID(
+                        record.getPatientID());
+
+        if (patient != null
+                && record.getPerformedBy()
+                        .equals(patient.getAssignedStaffID())) {
+
+            patient.setAssignedStaffID(null);
+        }
+
+        panel.setCareResult(
+                "Last assignment successfully undone.");
+
+        window.setSessionModified(true);
+
+        if (selectedPatient != null) {
+            refreshPatient();
+        }
+    }
+
+    private void addTreatment() {
+
+        if (selectedPatient == null) {
+            return;
+        }
+
+        if (isDischarged()) {
+            return;
+        }
+
+        if (ad.roster == null) {
+
+            panel.setCareResult(
+                    "Staff roster is empty.");
+
+            return;
+        }
+
+        if (selectedPatient.getAssignedStaffID() == null) {
+
+            panel.setCareResult(
+                    "Assign staff before adding treatment.");
+
+            return;
+        }
+
+        String treatment = panel.getTreatmentName();
+
+        if (treatment.isEmpty()) {
+
+            panel.setCareResult(
+                    "Enter a treatment name.");
+
+            return;
+        }
+
+        String performedBy = panel.getPerformedBy();
+
+        if (performedBy.isEmpty()) {
+
+            performedBy = selectedPatient.getAssignedStaffID();
+        }
+
+        StaffMember staff = ad.roster.findById(performedBy);
+
+        if (staff == null) {
+
+            panel.setCareResult(
+                    "Staff member does not exist.");
+
+            return;
+        }
+
+        ad.roster.addTreatment(
+                selectedPatient.getPatientID(),
+                treatment,
+                getTimestamp(),
+                performedBy);
+
+        panel.setCareResult(
+                "Treatment successfully recorded.");
+
+        panel.setTreatmentName("");
+        panel.setPerformedBy(
+                selectedPatient.getAssignedStaffID());
+
+        window.setSessionModified(true);
+
+        refreshPatient();
+    }
+
+    private void dischargePatient() {
+
+        if (selectedPatient == null) {
+            return;
+        }
+
+        if (isDischarged()) {
+
+            panel.setDischargeResult(
+                    "Patient already discharged.");
+
+            return;
+        }
+
+        String staffID = selectedPatient.getAssignedStaffID();
+
+        if (staffID != null) {
+
+            StaffMember staff = ad.roster.getStaffById(staffID);
+
+            if (staff != null) {
+                ad.roster.release(staff);
             }
-        };
+        }
+
+        selectedPatient.setAssignedStaffID(null);
+        selectedPatient.setCurrentStage("Discharged");
+
+        panel.setDischargeResult(
+                "Patient successfully discharged.");
+
+        panel.setCareResult(" ");
+
+        window.setSessionModified(true);
+
+        refreshPatient();
     }
 
-    // Assign a staff member to the selected patient
-    private ActionListener assignStaffActionListener(CarePanel panel, AppData ad) {
-        return new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
+    private void refreshPatient() {
 
-                if (selectedPatient == null)
-                    return;
+        if (selectedPatient == null) {
+            return;
+        }
 
-                if (isDischarged())
-                    return;
-
-                if (selectedPatient.getAssignedStaffID() != null) {
-                    panel.setCareResult("Patient already has assigned staff.");
-                    return;
-                }
-
-                if (ad.roster == null) {
-                    panel.setCareResult("Staff roster is empty.");
-                    return;
-                }
-
-                try {
-                    Seniority required = getRequiredSeniority(
-                            selectedPatient.getTriageLevel());
-
-                    StaffMember staff = ad.roster.assign(required);
-
-                    if (staff == null) {
-                        panel.setCareResult("No staff available.");
-                        return;
-                    }
-
-                    selectedPatient.setAssignedStaffID(staff.getStaffId());
-
-                    panel.setCareResult("Staff successfully assigned.");
-
-                    updatePatientDisplay(panel);
-
-                } catch (NoSuchElementException ex) {
-                    panel.setCareResult("No eligible staff available.");
-
-                } catch (IllegalArgumentException ex) {
-                    panel.setCareResult("Invalid patient triage level.");
-                }
-            }
-        };
-    }
-
-    // Record a treatment for the selected patient
-    private ActionListener addTreatmentActionListener(CarePanel panel, AppData ad) {
-        return new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-
-                if (selectedPatient == null || isDischarged())
-                    return;
-
-                if (ad.roster == null) {
-                    panel.setCareResult("Staff roster is empty.");
-                    return;
-                }
-
-                String patientID = selectedPatient.getPatientID();
-                String treatment = panel.getTreatmentName();
-                String performedBy = panel.getPerformedBy();
-
-                if (selectedPatient.getAssignedStaffID() == null) {
-                    panel.setCareResult("Assign staff before adding treatment.");
-                    return;
-                }
-
-                if (treatment.isEmpty()) {
-                    panel.setCareResult("Enter a treatment name.");
-                    return;
-                }
-
-                // Default to the patient's assigned staff member
-                if (performedBy.isEmpty())
-                    performedBy = selectedPatient.getAssignedStaffID();
-
-                // Make sure the staff member exists
-                if (ad.roster.getStaffById(performedBy) == null) {
-                    panel.setCareResult("Staff member does not exist.");
-                    return;
-                }
-
-                String timestamp = LocalDateTime.now().toString();
-
-                ad.roster.recordTreatment(
-                        patientID, treatment, timestamp, performedBy);
-
-                panel.setCareResult("Treatment successfully recorded.");
-                panel.setTreatmentName("");
-                panel.setPerformedBy(selectedPatient.getAssignedStaffID());
-
-                updateTreatmentHistory(panel, ad);
-            }
-        };
-    }
-
-    // Discharge the selected patient
-    private ActionListener dischargeActionListener(CarePanel panel, AppData ad) {
-        return new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-
-                if (selectedPatient == null)
-                    return;
-
-                if (isDischarged()) {
-                    panel.setDischargeResult("Patient already discharged.");
-                    return;
-                }
-
-                String staffID = selectedPatient.getAssignedStaffID();
-
-                // Release the assigned staff member
-                if (staffID != null) {
-
-                    if (ad.roster == null) {
-                        panel.setDischargeResult("Staff roster is unavailable.");
-                        return;
-                    }
-
-                    StaffMember staff = ad.roster.getStaffById(staffID);
-
-                    if (staff == null) {
-                        panel.setDischargeResult("Assigned staff not found.");
-                        return;
-                    }
-
-                    ad.roster.release(staff);
-                }
-
-                // Update the patient's information
-                selectedPatient.setAssignedStaffID(null);
-                selectedPatient.setCurrentStage("Discharged");
-
-                panel.setDischargeResult("Patient successfully discharged.");
-                panel.setCareResult(" ");
-
-                updatePatientDisplay(panel);
-            }
-        };
-    }
-
-    // Update the patient information displayed on the panel
-    private void updatePatientDisplay(CarePanel panel) {
-
-        panel.setPatientID(selectedPatient.getPatientID());
-
-        panel.setPatientName(
-                selectedPatient.getFirstName() + " " +
-                selectedPatient.getLastName());
-
-        panel.setPatientStage(selectedPatient.getCurrentStage());
+        panel.setPatientDetails(
+                selectedPatient.getPatientID(),
+                selectedPatient.getFirstName() + " "
+                        + selectedPatient.getLastName(),
+                selectedPatient.getCurrentStage());
 
         String staffID = selectedPatient.getAssignedStaffID();
 
         if (staffID == null) {
+
             panel.setAssignedStaff("Unassigned");
             panel.setPerformedBy("");
+
         } else {
+
             panel.setAssignedStaff(staffID);
             panel.setPerformedBy(staffID);
         }
 
-        // Enable or disable buttons based on the patient's status
-        panel.setAssignStaffEnabled(staffID == null && !isDischarged());
-        panel.setAddTreatmentEnabled(staffID != null && !isDischarged());
-        panel.setDischargeEnabled(!isDischarged());
-    }
+        panel.setAssignStaffEnabled(
+                staffID == null && !isDischarged());
 
-    // Update the treatment history displayed on the panel
-    private void updateTreatmentHistory(CarePanel panel, AppData ad) {
+        panel.setAddTreatmentEnabled(
+                staffID != null && !isDischarged());
 
-        if (ad.roster == null) {
-            panel.setPatientHistory("No treatments recorded.");
-            return;
+        panel.setDischargeEnabled(
+                !isDischarged());
+
+        if (ad.roster != null) {
+
+            panel.setPatientHistory(
+                    ad.roster.getTreatmentHistoryText(
+                            selectedPatient.getPatientID()));
+
+        } else {
+
+            panel.setPatientHistory(
+                    "No treatments recorded.");
         }
-
-        panel.setPatientHistory(
-                ad.roster.getTreatmentHistoryText(
-                        selectedPatient.getPatientID()));
     }
 
-    // Check whether the patient has been discharged
     private boolean isDischarged() {
+
         return "Discharged".equalsIgnoreCase(
                 selectedPatient.getCurrentStage());
     }
 
-    // Determine the required staff seniority
-    private Seniority getRequiredSeniority(int triageLevel) {
+    private String getTimestamp() {
 
-        switch (triageLevel) {
-            case 1:
-                return Seniority.ATTENDING;
-            case 2:
-                return Seniority.RESIDENT;
-            case 3:
-                return Seniority.NURSE;
-            case 4:
-                return Seniority.TECH;
-            default:
-                throw new IllegalArgumentException();
-        }
+        return LocalDateTime.now().format(
+                DateTimeFormatter.ofPattern(
+                        "yyyy-MM-dd HH:mm"));
     }
 }

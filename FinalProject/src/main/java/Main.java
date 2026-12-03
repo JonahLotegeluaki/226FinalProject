@@ -12,6 +12,7 @@ import structures.HospitalGraph;
 
 public class Main {
 
+    private static CareController ctCare;
     private static MainWindow window;
     private static AppData ad;
     private static CareController ctCare;
@@ -32,13 +33,13 @@ public class Main {
         System.out.println(ad.graph);
 
         window.getOpenMenuItem().addActionListener(e -> {
-        AppData loadedData = openSession();
+            AppData loadedData = openSession();
 
-        if (loadedData != null) {
-            ad = loadedData;
-            reloadControllers();
-        }
-    });
+            if (loadedData != null) {
+                ad = loadedData;
+                reloadControllers();
+            }
+        });
         window.getSaveMenuItem().addActionListener(e -> saveSession());
         window.getSaveAsMenuItem().addActionListener(e -> saveSessionAs());
         window.getExitMenuItem().addActionListener(e -> System.exit(0));
@@ -50,10 +51,10 @@ public class Main {
         });
 
         // Create controllers
-        ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
-        ctDasboard = new DashboardController((DashboardPanel) window.getPanel(0), ad);
+        ctDasboard = new DashboardController(window, (DashboardPanel) window.getPanel(0), ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
-        ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), ad.graph);
+        ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
+        ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), graph);
     }
 
     static AppData openSession() {
@@ -80,11 +81,10 @@ public class Main {
 
         } catch (IOException e) {
             window.errorDialog("File Load Error",
-                "Failed to load file \"" + filename + "\": " + e.getMessage());
+                    "Failed to load file \"" + filename + "\": " + e.getMessage());
             return null;
-            }
         }
-
+    }
 
     static void saveSession() {
         // If there is no filename already, then the user must provide one
@@ -102,7 +102,7 @@ public class Main {
         }
     }
 
-     static void saveSessionAs() {
+    static void saveSessionAs() {
         String filename = window.getFilenameSave("Save the Session");
 
         if (filename == null) {
@@ -127,7 +127,7 @@ public class Main {
     // the controllers need to be regenerated with references
     // to the new registry, roster, etc.
     static void reloadControllers() {
-        ctDasboard = new DashboardController((DashboardPanel) window.getPanel(0), ad);
+        ctDasboard = new DashboardController(window, (DashboardPanel) window.getPanel(0), ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
         ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
         ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), ad.graph);

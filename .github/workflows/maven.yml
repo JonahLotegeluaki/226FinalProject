@@ -1,0 +1,26 @@
+# This workflow will run the JUnit tests through maven on every push and PR to master.
+
+name: Java - Maven Tests
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout branch
+      uses: actions/checkout@v4
+    - name: Set up JDK 21 & cache dependencies
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        architecture: x64
+        cache: maven
+    - name: Run maven tests
+      run: cd FinalProject; mvn test

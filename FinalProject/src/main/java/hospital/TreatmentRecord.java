@@ -5,19 +5,36 @@ public class TreatmentRecord {
     private String treatmentName;
     private String timestamp;
     private String performedBy;
+    private boolean staffAssignment;
 
+    // Regular treatment without a staff member recorded
     public TreatmentRecord(String patientID, String treatmentName, String timestamp) {
         this.patientID = patientID;
         this.treatmentName = treatmentName;
         this.timestamp = timestamp;
         this.performedBy = null;
+        this.staffAssignment = false;
     }
 
-    public TreatmentRecord(String patientID, String treatmentName, String timestamp, String performedBy) {
+    // Regular treatment with a staff member recorded
+    public TreatmentRecord(String patientID, String treatmentName,
+                           String timestamp, String performedBy) {
         this.patientID = patientID;
         this.treatmentName = treatmentName;
         this.timestamp = timestamp;
         this.performedBy = performedBy;
+        this.staffAssignment = false;
+    }
+
+    // Constructor that lets us identify staff assignments
+    public TreatmentRecord(String patientID, String treatmentName,
+                           String timestamp, String performedBy,
+                           boolean staffAssignment) {
+        this.patientID = patientID;
+        this.treatmentName = treatmentName;
+        this.timestamp = timestamp;
+        this.performedBy = performedBy;
+        this.staffAssignment = staffAssignment;
     }
 
     public String getPatientID() {
@@ -34,6 +51,10 @@ public class TreatmentRecord {
 
     public String getPerformedBy() {
         return performedBy;
+    }
+
+    public boolean isStaffAssignment() {
+        return staffAssignment;
     }
 
     @Override

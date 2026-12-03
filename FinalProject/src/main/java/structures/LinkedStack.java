@@ -1,5 +1,7 @@
 package structures;
+
 import java.util.ArrayList;
+import java.util.List;
 
 public class LinkedStack<T> {
     private class Node {
@@ -20,7 +22,8 @@ public class LinkedStack<T> {
     }
 
     public void push(T item) {
-        if (item == null) throw new IllegalArgumentException();
+        if (item == null)
+            throw new IllegalArgumentException();
         Node n = new Node(item);
         n.next = top;
         top = n;
@@ -28,7 +31,8 @@ public class LinkedStack<T> {
     }
 
     public T pop() {
-        if (isEmpty()) return null;
+        if (isEmpty())
+            return null;
         T data = top.data;
         top = top.next;
         size--;
@@ -36,7 +40,8 @@ public class LinkedStack<T> {
     }
 
     public T peek() {
-        if (isEmpty()) return null;
+        if (isEmpty())
+            return null;
         return top.data;
     }
 
@@ -63,7 +68,8 @@ public class LinkedStack<T> {
 
     @Override
     public String toString() {
-        if (isEmpty()) return "[]";
+        if (isEmpty())
+            return "[]";
         Node n = top;
         StringBuilder sb = new StringBuilder("[");
         while (n != null) {
