@@ -49,24 +49,27 @@ public class Main {
         });
 
         // Create controllers
-        ctDasboard = new DashboardController(window,(DashboardPanel) window.getPanel(0),ad);
+        ctDasboard = new DashboardController(window, (DashboardPanel) window.getPanel(0), ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
         ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
         ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), graph);
     }
 
     static AppData openSession() {
-    String filename = window.getFilenameOpen("Open a session");
-    try {
-        AppData ad = AppData.loadFromFile(filename);
-        window.setSessionName(new java.io.File(filename).getName());
-        window.setSessionModified(false);
-        return ad;
-    } catch (IOException e) {
-        window.errorDialog("File Load Error", "Failed to load file \"" + filename + "\": " + e.getMessage());
-        return null;
+        String filename = window.getFilenameOpen("Open a session");
+        if (filename == null)
+            return ad; // The user canceled
+        try {
+            AppData ad = AppData.loadFromFile(filename);
+            window.setSessionName(new java.io.File(filename).getName());
+            sessionFilename = filename;
+            window.setSessionModified(false);
+            return ad;
+        } catch (IOException e) {
+            window.errorDialog("File Load Error", "Failed to load file \"" + filename + "\": " + e.getMessage());
+            return null;
+        }
     }
-}
 
     static void saveSession() {
         // If there is no filename already, then the user must provide one
@@ -87,9 +90,12 @@ public class Main {
     static void saveSessionAs() {
         // Select a filename, and then call the save method
         sessionFilename = window.getFilenameSave("Save the Session");
+        if (sessionFilename == null)
+            // The user canceled
+            return;
 
         // Make sure it has the proper extension
-        if (!sessionFilename.substring(sessionFilename.length() - 6, sessionFilename.length() - 1).equals(".json"))
+        if (!sessionFilename.endsWith(".json"))
             sessionFilename = sessionFilename + ".json";
 
         // Rename the window
@@ -102,9 +108,9 @@ public class Main {
     // the controllers need to be regenerated with references
     // to the new registry, roster, etc.
     static void reloadControllers() {
-        ctDasboard = new DashboardController(window,(DashboardPanel) window.getPanel(0),ad);
+        ctDasboard = new DashboardController(window, (DashboardPanel) window.getPanel(0), ad);
         ctPatient = new PatientController(window, (PatientPanel) window.getPanel(1), ad);
-        ctCare = new CareController(window,(CarePanel) window.getPanel(2),ad);
+        ctCare = new CareController(window, (CarePanel) window.getPanel(2), ad);
         ctNavigation = new NavigationController((NavigationPanel) window.getPanel(3), ad.graph);
     }
 }
