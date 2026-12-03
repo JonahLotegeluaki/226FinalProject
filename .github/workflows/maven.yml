@@ -23,4 +23,4 @@ jobs:
         architecture: x64
         cache: maven
     - name: Run maven tests
-      run: mvn test
+      run: cd FinalProject; mvn test
