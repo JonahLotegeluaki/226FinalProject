@@ -18,7 +18,6 @@ public class AppData {
     public StaffRoster roster;
     public HospitalGraph graph;
     public EmergencyWaitingRoom waitingRoom;
-
     public List<Appointment> appointments = new ArrayList<>();
 
     public AppData() {

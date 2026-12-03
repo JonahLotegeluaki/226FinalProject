@@ -3,11 +3,13 @@ package structures;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
+import hospital.Appointment;
 import hospital.EmergencyWaitingRoom;
 import patient.Patient;
 import patient.PatientRegistry;
@@ -84,6 +86,12 @@ public class AppDataTest {
         graph.addConnection("WaitingRoom", "ER", 0.4);
         graph.addLocation("Storage");
 
+        ArrayList<Appointment> app = new ArrayList<>();
+        app.add(new Appointment("P02", "S03", "2026-12-22 11:30", true));
+        app.add(new Appointment("P04", "S02", "2027-01-12 13:30", true));
+        app.add(new Appointment("P01", "S01", "2027-01-18 09:30", false));
+        app.add(new Appointment("P07", "S04", "2027-02-07 12:00", false));
+
         AppData ad = new AppData();
         ad.registry = reg;
         ad.roster = ros;
@@ -92,6 +100,7 @@ public class AppDataTest {
         // Fill the waiting room
         for (Patient p : reg.getPatientRegistry())
             ad.waitingRoom.addPatient(p);
+        ad.appointments = app;
         AppData.writeToFile(ad, "sample_data.json");
     }
 
@@ -136,6 +145,12 @@ public class AppDataTest {
             }
         }
 
+        ArrayList<Appointment> app = new ArrayList<>();
+        app.add(new Appointment("P02", "S03", "2026-12-22 11:30", true));
+        app.add(new Appointment("P04", "S02", "2027-01-12 1:30", true));
+        app.add(new Appointment("P01", "S01", "2027-01-18 9:30", false));
+        app.add(new Appointment("P07", "S04", "2027-02-07 12:00", false));
+
         AppData ad = new AppData();
         ad.registry = reg;
         ad.roster = ros;
@@ -144,6 +159,7 @@ public class AppDataTest {
         // Fill the waiting room
         for (Patient p : reg.getPatientRegistry())
             ad.waitingRoom.addPatient(p);
+        ad.appointments = app;
         AppData.writeToFile(ad, "custom_data.json");
     }
 }
