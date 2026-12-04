@@ -150,10 +150,10 @@ public class MainWindow extends JFrame {
         fc.addChoosableFileFilter(new FileNameExtensionFilter("JSON files (*.json)", "json"));
         fc.setCurrentDirectory(new File(System.getProperty("user.dir"))); // Open in current directory
         int res = fc.showOpenDialog(this);
-        if (res == JFileChooser.APPROVE_OPTION)
-            return fc.getSelectedFile().getAbsolutePath();
-        else
+        if (res != JFileChooser.APPROVE_OPTION)
             return null;
+        else
+            return fc.getSelectedFile().getAbsolutePath();
     }
 
     // Called when Main wants a filename to save to
@@ -165,10 +165,10 @@ public class MainWindow extends JFrame {
         fc.addChoosableFileFilter(new FileNameExtensionFilter("JSON files (*.json)", "json"));
         fc.setCurrentDirectory(new File(System.getProperty("user.dir"))); // Open in current directory
         int res = fc.showSaveDialog(this);
-        if (res == JFileChooser.APPROVE_OPTION)
-            return fc.getSelectedFile().getAbsolutePath();
-        else
+        if (res != JFileChooser.APPROVE_OPTION)
             return null;
+        else
+            return fc.getSelectedFile().getAbsolutePath();
     }
 
     public void errorDialog(String title, String message) {
