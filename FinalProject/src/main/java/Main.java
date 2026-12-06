@@ -57,29 +57,17 @@ public class Main {
 
     static AppData openSession() {
         String filename = window.getFilenameOpen("Open a session");
-
-        if (filename == null) {
-            return null;
-        }
-
+        if (filename == null)
+            return ad; // The user canceled
         try {
             AppData ad = AppData.loadFromFile(filename);
-
-            if (ad == null) {
-                return null;
-            }
-
+			if (ad == null) return null;
             sessionFilename = filename;
-
-            // Set the session name to only the last part of the file path
-            window.setSessionName(new File(filename).getName());
+            window.setSessionName(new java.io.File(filename).getName());
             window.setSessionModified(false);
-
             return ad;
-
         } catch (IOException e) {
-            window.errorDialog("File Load Error",
-                    "Failed to load file \"" + filename + "\": " + e.getMessage());
+            window.errorDialog("File Load Error", "Failed to load file \"" + filename + "\": " + e.getMessage());
             return null;
         }
     }
@@ -101,18 +89,15 @@ public class Main {
     }
 
     static void saveSessionAs() {
-        String filename = window.getFilenameSave("Save the Session");
-
-        if (filename == null) {
+        // Select a filename, and then call the save method
+        sessionFilename = window.getFilenameSave("Save the Session");
+        if (sessionFilename == null)
+            // The user canceled
             return;
-        }
 
         // Make sure it has the proper extension
-        if (!filename.endsWith(".json")) {
-            filename = filename + ".json";
-        }
-
-        sessionFilename = filename;
+        if (!sessionFilename.endsWith(".json"))
+            sessionFilename = sessionFilename + ".json";
 
         // Rename the window
         window.setSessionName(new File(sessionFilename).getName());
