@@ -5,6 +5,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.time.LocalTime;
 
+import javax.swing.JOptionPane;
+
 import gui.MainWindow;
 import gui.PatientPanel;
 import patient.Patient;
@@ -151,6 +153,13 @@ public class PatientController {
 
                     // Add the patient to the registry
                     ad.registry.addPatient(patient);
+
+                    JOptionPane.showMessageDialog(
+    window,
+    "Patient added successfully!",
+    "Success",
+    JOptionPane.INFORMATION_MESSAGE
+);
 
                     // Mark the session as modified
                     window.setSessionModified(true);
