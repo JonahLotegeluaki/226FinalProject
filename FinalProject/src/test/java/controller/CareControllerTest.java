@@ -1,13 +1,14 @@
+
 package controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import gui.CarePanel;
-import gui.MainWindow;
 import patient.Patient;
 import staff.Seniority;
 import staff.StaffMember;
@@ -20,273 +21,214 @@ class CareControllerTest {
     private CareController controller;
     private Patient patient;
     private StaffMember nurse;
-    private MainWindow window;
 
     @BeforeEach
-void setUp() {
-    ad = new AppData();
+    void setUp() {
+        ad = new AppData();
 
-    patient = new Patient(
-            "P001", "John", "Smith", 35,
-            "Broken arm", 3, "Waiting", "ER01", 10, "INS001"
-    );
+        patient = new Patient(
+                "P001", "John", "Smith", 35,
+                "Broken arm", 3, "Waiting", "ER01", 10, "INS001"
+        );
 
-    ad.registry.addPatient(patient);
+        ad.registry.addPatient(patient);
 
-    nurse = new StaffMember(
-            "S001", "Test Nurse", Seniority.NURSE
-    );
+        nurse = new StaffMember(
+                "S001", "Test Nurse", Seniority.NURSE
+        );
 
-    ad.roster.addStaff(nurse);
+        ad.roster.addStaff(nurse);
 
-    // Create the panel without creating a JFrame
-    panel = new CarePanel();
+        // Create the panel without creating a JFrame
+        panel = new CarePanel();
 
-    // No MainWindow is needed for these tests
-    window = null;
-
-    controller = new CareController(window, panel, ad);
-}
+        // No MainWindow is needed for these tests
+        controller = new CareController(null, panel, ad);
+    }
 
     @Test
-void assignStaffThroughGUI() {
+    void assignStaffThroughGUI() {
 
-    // Enter patient ID
-    panel.getPatientIDBox().setText("P001");
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
 
-    // Click Select
-    panel.getPatientSelectButton().doClick();
+        panel.getSeniorityBox().setSelectedItem(Seniority.NURSE);
+        panel.getAssignStaffButton().doClick();
 
-    // Select required seniority
-    panel.getSeniorityBox().setSelectedItem(Seniority.NURSE);
+        assertEquals("S001", patient.getAssignedStaffID());
+        assertEquals(1, nurse.getCaseLoad());
 
-    // Click Assign Staff
-    panel.getAssignStaffButton().doClick();
+        assertEquals(
+                "Assigned Staff: Test Nurse",
+                panel.getAssignedStaffLabel().getText()
+        );
+    }
 
-    // Verify patient was assigned to the nurse
-    assertEquals("S001", patient.getAssignedStaffID());
+    @Test
+    void selectPatientThroughGUI() {
 
-    // Verify nurse workload increased
-    assertEquals(1, nurse.getCaseLoad());
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
 
-    // Verify GUI displays the nurse's name
-    assertEquals(
-        "Assigned Staff: Test Nurse",
-        panel.getAssignedStaffLabel().getText()
-    );
-}
+        assertEquals(
+                "Name: John Smith",
+                panel.getPatientNameLabel().getText()
+        );
 
-@Test
-void selectPatientThroughGUI() {
+        assertEquals(
+                "Stage: Waiting",
+                panel.getPatientStageLabel().getText()
+        );
+    }
 
-    panel.getPatientIDBox().setText("P001");
+    @Test
+    void assignStaffWithRequiredSeniority() {
 
-    panel.getPatientSelectButton().doClick();
+        StaffMember resident = new StaffMember(
+                "S002", "Test Resident", Seniority.RESIDENT
+        );
 
-    assertEquals(
-        "Name: John Smith",
-        panel.getPatientNameLabel().getText()
-    );
+        ad.roster.addStaff(resident);
 
-    assertEquals(
-        "Stage: Waiting",
-        panel.getPatientStageLabel().getText()
-    );
-}
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
 
-@Test
-void assignStaffWithRequiredSeniority() {
+        panel.getSeniorityBox().setSelectedItem(Seniority.RESIDENT);
+        panel.getAssignStaffButton().doClick();
 
-    StaffMember resident = new StaffMember(
-        "S002",
-        "Test Resident",
-        Seniority.RESIDENT
-    );
+        assertEquals("S002", patient.getAssignedStaffID());
+        assertEquals(0, nurse.getCaseLoad());
+        assertEquals(1, resident.getCaseLoad());
+    }
 
-    ad.roster.addStaff(resident);
+    @Test
+    void assignStaffChoosesLeastLoaded() {
 
-    panel.getPatientIDBox().setText("P001");
-    panel.getPatientSelectButton().doClick();
+        StaffMember secondNurse = new StaffMember(
+                "S002", "Second Nurse", Seniority.NURSE
+        );
 
-    panel.getSeniorityBox().setSelectedItem(Seniority.RESIDENT);
+        ad.roster.addStaff(secondNurse);
 
-    panel.getAssignStaffButton().doClick();
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
 
-    assertEquals("S002", patient.getAssignedStaffID());
+        panel.getSeniorityBox().setSelectedItem(Seniority.NURSE);
 
-    assertEquals(0, nurse.getCaseLoad());
-    assertEquals(1, resident.getCaseLoad());
-}
+        panel.getAssignStaffButton().doClick();
 
-@Test
-void assignStaffChoosesLeastLoaded() {
+        assertEquals("S001", patient.getAssignedStaffID());
 
-    StaffMember secondNurse = new StaffMember(
-        "S002",
-        "Second Nurse",
-        Seniority.NURSE
-    );
+        panel.getAssignStaffButton().doClick();
 
-    ad.roster.addStaff(secondNurse);
+        assertEquals("S002", patient.getAssignedStaffID());
+        assertEquals(1, nurse.getCaseLoad());
+        assertEquals(1, secondNurse.getCaseLoad());
+    }
 
-    panel.getPatientIDBox().setText("P001");
-    panel.getPatientSelectButton().doClick();
+    @Test
+    void undoAssignmentThroughGUI() {
 
-    panel.getSeniorityBox().setSelectedItem(Seniority.NURSE);
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
 
-    // First assignment goes to the first nurse
-    panel.getAssignStaffButton().doClick();
+        panel.getSeniorityBox().setSelectedItem(Seniority.NURSE);
+        panel.getAssignStaffButton().doClick();
 
-    assertEquals("S001", patient.getAssignedStaffID());
+        assertEquals("S001", patient.getAssignedStaffID());
+        assertEquals(1, nurse.getCaseLoad());
 
-    // Second assignment goes to the nurse with the lower workload
-    panel.getAssignStaffButton().doClick();
+        panel.getUndoAssignmentButton().doClick();
 
-    assertEquals("S002", patient.getAssignedStaffID());
+        assertNull(patient.getAssignedStaffID());
+        assertEquals(0, nurse.getCaseLoad());
 
-    assertEquals(1, nurse.getCaseLoad());
-    assertEquals(1, secondNurse.getCaseLoad());
-}
+        assertEquals(
+                "Assigned Staff: No staff assigned",
+                panel.getAssignedStaffLabel().getText()
+        );
+    }
 
-@Test
-void undoAssignmentThroughGUI() {
+    @Test
+    void addTreatmentThroughGUI() {
 
-    panel.getPatientIDBox().setText("P001");
-    panel.getPatientSelectButton().doClick();
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
 
-    panel.getSeniorityBox().setSelectedItem(Seniority.NURSE);
+        panel.getTreatmentBox().setText("Arm X-ray");
+        panel.getPerformedByBox().setText("S001");
 
-    // Assign staff
-    panel.getAssignStaffButton().doClick();
+        panel.getAddTreatmentButton().doClick();
 
-    assertEquals("S001", patient.getAssignedStaffID());
-    assertEquals(1, nurse.getCaseLoad());
+        assertTrue(
+                panel.getHistoryArea().getText().contains("Arm X-ray")
+        );
+    }
 
-    // Undo the assignment
-    panel.getUndoAssignmentButton().doClick();
+    @Test
+    void displayAssignedStaffWhenSelectingPatient() {
 
-    assertNull(patient.getAssignedStaffID());
-    assertEquals(0, nurse.getCaseLoad());
+        patient.setAssignedStaffID("S001");
 
-    assertEquals(
-        "Assigned Staff: No staff assigned",
-        panel.getAssignedStaffLabel().getText()
-    );
-}
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
 
+        assertEquals(
+                "Assigned Staff: Test Nurse",
+                panel.getAssignedStaffLabel().getText()
+        );
+    }
 
-@Test
-void addTreatmentThroughGUI() {
+    @Test
+    void undoOnlyRemovesMostRecentPatientAssignment() {
 
-    panel.getPatientIDBox().setText("P001");
-    panel.getPatientSelectButton().doClick();
+        Patient secondPatient = new Patient(
+                "P002", "Jane", "Doe", 28,
+                "Headache", 2, "Waiting", "ER02", 11, "INS002"
+        );
 
-    panel.getPatientIDBox(); // Patient is selected
+        ad.registry.addPatient(secondPatient);
 
-    // Enter treatment information
-    panel.getTreatmentBox().setText("Arm X-ray");
-    panel.getPerformedByBox().setText("S001");
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
+        panel.getAssignStaffButton().doClick();
 
-    // Click Add Treatment
-    panel.getAddTreatmentButton().doClick();
+        panel.getPatientIDBox().setText("P002");
+        panel.getPatientSelectButton().doClick();
+        panel.getAssignStaffButton().doClick();
 
-    // Verify treatment appears in history
-    assertTrue(
-        panel.getHistoryArea().getText().contains("Arm X-ray")
-    );
+        assertEquals("S001", patient.getAssignedStaffID());
+        assertEquals("S001", secondPatient.getAssignedStaffID());
+        assertEquals(2, nurse.getCaseLoad());
 
-}
+        panel.getUndoAssignmentButton().doClick();
 
+        assertEquals("S001", patient.getAssignedStaffID());
+        assertNull(secondPatient.getAssignedStaffID());
+        assertEquals(1, nurse.getCaseLoad());
+    }
 
-@Test
-void displayAssignedStaffWhenSelectingPatient() {
+    @Test
+    void assignStaffToDifferentPatients() {
 
-    patient.setAssignedStaffID("S001");
+        Patient secondPatient = new Patient(
+                "P002", "Jane", "Doe", 28,
+                "Headache", 2, "Waiting", "ER02", 11, "INS002"
+        );
 
-    panel.getPatientIDBox().setText("P001");
-    panel.getPatientSelectButton().doClick();
+        ad.registry.addPatient(secondPatient);
 
-    assertEquals(
-        "Assigned Staff: Test Nurse",
-        panel.getAssignedStaffLabel().getText()
-    );
-}
+        panel.getPatientIDBox().setText("P001");
+        panel.getPatientSelectButton().doClick();
+        panel.getAssignStaffButton().doClick();
 
+        panel.getPatientIDBox().setText("P002");
+        panel.getPatientSelectButton().doClick();
+        panel.getAssignStaffButton().doClick();
 
-@Test
-void undoOnlyRemovesMostRecentPatientAssignment() {
+        assertEquals("S001", patient.getAssignedStaffID());
+        assertEquals("S001", secondPatient.getAssignedStaffID());
 
-    Patient secondPatient = new Patient(
-        "P002",
-        "Jane",
-        "Doe",
-        28,
-        "Headache",
-        2,
-        "Waiting",
-        "ER02",
-        11,
-        "INS002"
-    );
-
-    ad.registry.addPatient(secondPatient);
-
-    // Assign nurse to first patient
-    panel.getPatientIDBox().setText("P001");
-    panel.getPatientSelectButton().doClick();
-    panel.getAssignStaffButton().doClick();
-
-    // Assign nurse to second patient
-    panel.getPatientIDBox().setText("P002");
-    panel.getPatientSelectButton().doClick();
-    panel.getAssignStaffButton().doClick();
-
-    assertEquals("S001", patient.getAssignedStaffID());
-    assertEquals("S001", secondPatient.getAssignedStaffID());
-    assertEquals(2, nurse.getCaseLoad());
-
-    // Undo the most recent assignment
-    panel.getUndoAssignmentButton().doClick();
-
-    assertEquals("S001", patient.getAssignedStaffID());
-    assertNull(secondPatient.getAssignedStaffID());
-    assertEquals(1, nurse.getCaseLoad());
-}
-
-
-@Test
-void assignStaffToDifferentPatients() {
-
-    Patient secondPatient = new Patient(
-        "P002",
-        "Jane",
-        "Doe",
-        28,
-        "Headache",
-        2,
-        "Waiting",
-        "ER02",
-        11,
-        "INS002"
-    );
-
-    ad.registry.addPatient(secondPatient);
-
-    // Assign staff to first patient
-    panel.getPatientIDBox().setText("P001");
-    panel.getPatientSelectButton().doClick();
-    panel.getAssignStaffButton().doClick();
-
-    // Select second patient and assign staff
-    panel.getPatientIDBox().setText("P002");
-    panel.getPatientSelectButton().doClick();
-    panel.getAssignStaffButton().doClick();
-
-    assertEquals("S001", patient.getAssignedStaffID());
-    assertEquals("S001", secondPatient.getAssignedStaffID());
-
-    assertEquals(2, nurse.getCaseLoad());
-}
-
-
+        assertEquals(2, nurse.getCaseLoad());
+    }
 }
