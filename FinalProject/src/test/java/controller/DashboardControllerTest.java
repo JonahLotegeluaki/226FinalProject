@@ -27,20 +27,21 @@ class DashboardControllerTest {
     private final DateTimeFormatter inputFormatter =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    @BeforeEach
-    void setUp() {
-        ad = new AppData();
+   @BeforeEach
+void setUp() {
+    ad = new AppData();
 
-        doctor = new StaffMember(
-                "D001", "Dr. Test", Seniority.ATTENDING);
+    doctor = new StaffMember(
+            "D001", "Dr. Test", Seniority.ATTENDING);
 
-        ad.roster.addStaff(doctor);
+    ad.roster.addStaff(doctor);
 
-        window = new MainWindow(() -> {}, false);
-        panel = (DashboardPanel) window.getPanel(0);
+    // Create the dashboard panel without opening a JFrame
+    panel = new DashboardPanel();
 
-        controller = new DashboardController(window, panel, ad);
-    }
+    // These tests only update the dashboard, so no window is needed
+    controller = new DashboardController(null, panel, ad);
+}
 
     @Test
     void displayUpcomingAppointments() {
