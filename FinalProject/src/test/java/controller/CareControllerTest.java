@@ -1,4 +1,3 @@
-
 package controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,41 +23,30 @@ class CareControllerTest {
     private MainWindow window;
 
     @BeforeEach
-    void setUp() {
-        ad = new AppData();
+void setUp() {
+    ad = new AppData();
 
-        patient = new Patient(
-            "P001",
-            "John",
-            "Smith",
-            35,
-            "Broken arm",
-            3,
-            "Waiting",
-            "ER01",
-            10,
-            "INS001"
-        );
+    patient = new Patient(
+            "P001", "John", "Smith", 35,
+            "Broken arm", 3, "Waiting", "ER01", 10, "INS001"
+    );
 
-        ad.registry.addPatient(patient);
+    ad.registry.addPatient(patient);
 
-        nurse = new StaffMember(
-            "S001",
-            "Test Nurse",
-            Seniority.NURSE
-        );
+    nurse = new StaffMember(
+            "S001", "Test Nurse", Seniority.NURSE
+    );
 
-        ad.roster.addStaff(nurse);
+    ad.roster.addStaff(nurse);
 
-        // Open the application window
-        window = new MainWindow(() -> {}, false);
+    // Create the panel without creating a JFrame
+    panel = new CarePanel();
 
-        // Get the CarePanel from the application
-        panel = (CarePanel) window.getPanel(2);
+    // No MainWindow is needed for these tests
+    window = null;
 
-        // Connect the controller to the GUI
-        controller = new CareController(window, panel, ad);
-    }
+    controller = new CareController(window, panel, ad);
+}
 
     @Test
 void assignStaffThroughGUI() {
