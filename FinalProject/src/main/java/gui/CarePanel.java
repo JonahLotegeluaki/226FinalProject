@@ -254,4 +254,54 @@ public class CarePanel extends JPanel {
         }
         dischargeButton.addActionListener(listener);
     }
+
+    // Getters for GUI testing
+public TextBox getPatientIDBox() {
+    return patientIDBox;
+}
+
+public JButton getPatientSelectButton() {
+    return patientSelectButton;
+}
+
+public JButton getAssignStaffButton() {
+    return assignStaffButton;
+}
+
+public JButton getUndoAssignmentButton() {
+    return undoAssignmentButton;
+}
+
+public JComboBox<Seniority> getSeniorityBox() {
+    return seniorityBox;
+}
+
+public JLabel getAssignedStaffLabel() {
+    return assignedStaffLabel;
+}
+
+public JLabel getPatientNameLabel() {
+    return patientNameLabel;
+}
+
+public JLabel getPatientStageLabel() {
+    return patientStageLabel;
+}
+
+public JTextArea getHistoryArea() {
+    return historyArea;
+}
+
+public TextBox getTreatmentBox() {
+    return treatmentBox;
+}
+
+public TextBox getPerformedByBox() {
+    return performedByBox;
+}
+
+public JButton getAddTreatmentButton() {
+    return addTreatmentButton;
+}
+
 }

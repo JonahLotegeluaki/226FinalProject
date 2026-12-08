@@ -36,34 +36,40 @@ public class MainWindow extends JFrame {
 
     private String sessionFilename;
 
-    // timerFn is a way for Main to add a function to run every second (dashboard
-    // update)
+    // Normal constructor: opens the GUI and starts the clock
     public MainWindow(Runnable timerFn) {
+        this(timerFn, true);
+    }
+
+    // Second constructor: allows tests to create the GUI without displaying it
+    public MainWindow(Runnable timerFn, boolean showWindow) {
         sessionFilename = "[unsaved]";
         setTitle(sessionFilename + " <> Hospital Management");
         setSize(1000, 800);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Use a consisten LAF accros platforms
+        // Use a consistent LAF across platforms
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         } catch (Exception e) {
-            System.err.printf("Error occured setting look and feel: %s\n", e.getMessage());
+            System.err.printf("Error occurred setting look and feel: %s\n", e.getMessage());
         }
 
         // The menu bar
         menuBar = new JMenuBar();
-        // File
+
+        // File menu
         JMenu fileMenu = new JMenu("File");
         openMenuItem = new JMenuItem("Open");
         saveMenuItem = new JMenuItem("Save");
         saveAsMenuItem = new JMenuItem("Save As");
         exitMenuItem = new JMenuItem("Exit");
+
         fileMenu.add(openMenuItem);
         fileMenu.add(saveMenuItem);
         fileMenu.add(saveAsMenuItem);
         fileMenu.add(exitMenuItem);
-        // Add everything
+
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
 
@@ -79,6 +85,7 @@ public class MainWindow extends JFrame {
         patientPanel = new PatientPanel();
         carePanel = new CarePanel();
         navigationPanel = new NavigationPanel();
+
         tabs = new JTabbedPane();
         tabs.addTab("Dashboard", dashboardPanel);
         tabs.addTab("Patient", patientPanel);
@@ -86,16 +93,25 @@ public class MainWindow extends JFrame {
         tabs.addTab("Navigation", navigationPanel);
 
         add(tabs);
-        setVisible(true);
 
-        // Start the clock
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy  HH:mm:ss");
+        // Display the window only when requested
+        setVisible(showWindow);
+
+        // Clock setup
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
+                "EEEE, MMMM d, yyyy  HH:mm:ss");
+
         clockLabel.setText(LocalDateTime.now().format(formatter));
+
         timer = new Timer(1000, e -> {
             clockLabel.setText(LocalDateTime.now().format(formatter));
             timerFn.run();
         });
-        timer.start();
+
+        // Only start the timer when the actual application is running
+        if (showWindow) {
+            timer.start();
+        }
     }
 
     public void setSessionModified(boolean val) {
@@ -130,26 +146,33 @@ public class MainWindow extends JFrame {
             sessionFilename = "[unsaved]";
         else
             sessionFilename = text;
+
         setTitle(sessionFilename + " <> Hospital Management");
     }
 
     // Return the requested panel if in range
-    // Convenience so there's not 4 getPanel methods
     public JPanel getPanel(int index) {
         return index >= 0 && index < 4
-                ? new JPanel[] { dashboardPanel, patientPanel, carePanel, navigationPanel }[index]
+                ? new JPanel[] {
+                        dashboardPanel,
+                        patientPanel,
+                        carePanel,
+                        navigationPanel
+                }[index]
                 : null;
     }
 
     // Called when Main wants a filename to open
-    // Exists here to seperate GUI components
     public String getFilenameOpen(String dialogTitle) {
         JFileChooser fc = new JFileChooser();
         fc.setDialogTitle(dialogTitle);
         fc.setAcceptAllFileFilterUsed(false);
-        fc.addChoosableFileFilter(new FileNameExtensionFilter("JSON files (*.json)", "json"));
-        fc.setCurrentDirectory(new File(System.getProperty("user.dir"))); // Open in current directory
+        fc.addChoosableFileFilter(
+                new FileNameExtensionFilter("JSON files (*.json)", "json"));
+        fc.setCurrentDirectory(new File(System.getProperty("user.dir")));
+
         int res = fc.showOpenDialog(this);
+
         if (res != JFileChooser.APPROVE_OPTION)
             return null;
         else
@@ -157,14 +180,16 @@ public class MainWindow extends JFrame {
     }
 
     // Called when Main wants a filename to save to
-    // Exists here to seperate GUI components
     public String getFilenameSave(String dialogTitle) {
         JFileChooser fc = new JFileChooser();
         fc.setDialogTitle(dialogTitle);
         fc.setAcceptAllFileFilterUsed(false);
-        fc.addChoosableFileFilter(new FileNameExtensionFilter("JSON files (*.json)", "json"));
-        fc.setCurrentDirectory(new File(System.getProperty("user.dir"))); // Open in current directory
+        fc.addChoosableFileFilter(
+                new FileNameExtensionFilter("JSON files (*.json)", "json"));
+        fc.setCurrentDirectory(new File(System.getProperty("user.dir")));
+
         int res = fc.showSaveDialog(this);
+
         if (res != JFileChooser.APPROVE_OPTION)
             return null;
         else
@@ -172,6 +197,7 @@ public class MainWindow extends JFrame {
     }
 
     public void errorDialog(String title, String message) {
-        JOptionPane.showMessageDialog(this, message, title, JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(
+                this, message, title, JOptionPane.ERROR_MESSAGE);
     }
 }
