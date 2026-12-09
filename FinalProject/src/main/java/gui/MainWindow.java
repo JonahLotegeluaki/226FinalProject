@@ -18,6 +18,8 @@ import javax.swing.Timer;
 import javax.swing.UIManager;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import net.miginfocom.swing.MigLayout;
+
 public class MainWindow extends JFrame {
     private DashboardPanel dashboardPanel;
     private PatientPanel patientPanel;
@@ -67,12 +69,13 @@ public class MainWindow extends JFrame {
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
 
-        setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
+        // Create a layout with a fixed size clock bar and fill the rest with content
+        setLayout(new MigLayout("insets 20, wrap 1, gap 10", "[grow]", "[5%!]5[grow]"));
 
         // Clock setup
         clockLabel = new JLabel();
         clockLabel.setFont(clockLabel.getFont().deriveFont(20f));
-        add(clockLabel);
+        add(clockLabel, "align center");
 
         // The tabbed screens
         dashboardPanel = new DashboardPanel();
@@ -85,7 +88,7 @@ public class MainWindow extends JFrame {
         tabs.addTab("Care", carePanel);
         tabs.addTab("Navigation", navigationPanel);
 
-        add(tabs);
+        add(tabs, "align center");
         setVisible(true);
 
         // Start the clock
