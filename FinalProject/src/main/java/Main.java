@@ -1,11 +1,13 @@
+import java.awt.Font;
 import java.io.IOException;
-
+import javax.swing.UIManager;
 import controller.CareController;
 import controller.DashboardController;
 import controller.NavigationController;
 import controller.PatientController;
 import gui.CarePanel;
 import gui.DashboardPanel;
+import gui.Fonts;
 import gui.MainWindow;
 import gui.NavigationPanel;
 import gui.PatientPanel;
@@ -14,7 +16,7 @@ import structures.HospitalGraph;
 import com.formdev.flatlaf.*;
 
 public class Main {
-
+    private static Font font;
     private static CareController ctCare;
     private static MainWindow window;
     private static AppData ad;
@@ -26,10 +28,14 @@ public class Main {
     private static String sessionFilename;
 
     public static void main(String[] args) {
+        // Set up themeing
         FlatDarkLaf.setup();
+        // The name of the loaded file
         sessionFilename = null;
         // Set up window and add event listeners for menu bar items
         // The controller classes will handle events for the panels
+        UIManager.put("defaultFont", Fonts.REGULAR.deriveFont(16f));
+        UIManager.put("TabbedPane.showTabSeparators", true);
         window = new MainWindow(() -> {
             ctDasboard.updateDashboard();
         });
