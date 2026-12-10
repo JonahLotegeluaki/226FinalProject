@@ -46,13 +46,6 @@ public class MainWindow extends JFrame {
         setSize(1000, 800);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Use a consisten LAF accros platforms
-        try {
-            UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
-        } catch (Exception e) {
-            System.err.printf("Error occured setting look and feel: %s\n", e.getMessage());
-        }
-
         // The menu bar
         menuBar = new JMenuBar();
         // File

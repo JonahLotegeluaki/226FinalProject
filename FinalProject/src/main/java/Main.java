@@ -11,6 +11,7 @@ import gui.NavigationPanel;
 import gui.PatientPanel;
 import structures.AppData;
 import structures.HospitalGraph;
+import com.formdev.flatlaf.*;
 
 public class Main {
 
@@ -25,6 +26,7 @@ public class Main {
     private static String sessionFilename;
 
     public static void main(String[] args) {
+        FlatDarkLaf.setup();
         sessionFilename = null;
         // Set up window and add event listeners for menu bar items
         // The controller classes will handle events for the panels
