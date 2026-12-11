@@ -1,29 +1,21 @@
-
 package gui;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class NavigationPanel extends JPanel {
-
     JComboBox<String> startRoomBox;
     JComboBox<String> endRoomBox;
-
     JButton calculateRouteButton;
-
     JLabel locationCountLabel;
     JLabel connectionCountLabel;
-
     JLabel routeValidityLabel;
     JLabel routeCostLabel;
     JLabel routeErrorLabel;
-
     JTextArea routeArea;
-
     JPanel mapPanel;
 
     public NavigationPanel() {
-
         setLayout(new BorderLayout(10, 10));
 
         // Create the upper section
@@ -45,15 +37,11 @@ public class NavigationPanel extends JPanel {
 
         leftPanel.add(new JLabel("Start Room"));
         leftPanel.add(startRoomBox);
-
         leftPanel.add(Box.createVerticalStrut(10));
-
         leftPanel.add(new JLabel("End Room"));
         leftPanel.add(endRoomBox);
-
         leftPanel.add(Box.createVerticalStrut(10));
         leftPanel.add(calculateRouteButton);
-
         leftPanel.add(Box.createVerticalStrut(10));
         leftPanel.add(locationCountLabel);
         leftPanel.add(connectionCountLabel);
@@ -78,13 +66,10 @@ public class NavigationPanel extends JPanel {
 
         rightPanel.add(routeValidityLabel);
         rightPanel.add(Box.createVerticalStrut(10));
-
         rightPanel.add(routeCostLabel);
         rightPanel.add(Box.createVerticalStrut(10));
-
         rightPanel.add(routeErrorLabel);
         rightPanel.add(Box.createVerticalStrut(10));
-
         rightPanel.add(new JLabel("Shortest Path:"));
         rightPanel.add(new JScrollPane(routeArea));
 
@@ -95,14 +80,12 @@ public class NavigationPanel extends JPanel {
         // Placeholder for the hospital map
         mapPanel = new JPanel();
         mapPanel.setLayout(new BorderLayout());
-
         mapPanel.setBorder(
                 BorderFactory.createTitledBorder("Hospital Map"));
 
         JLabel mapLabel = new JLabel(
                 "Hospital Map (Coming Soon)",
                 SwingConstants.CENTER);
-
         mapPanel.add(mapLabel, BorderLayout.CENTER);
 
         // Add sections to the navigation panel

@@ -1,7 +1,6 @@
 package staff;
 
 import java.util.NoSuchElementException;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -22,7 +21,7 @@ class StaffRosterTest {
         nurse1 = new StaffMember("S03", "Nurse1", Seniority.NURSE);
         nurse2 = new StaffMember("S04", "Nurse2", Seniority.NURSE);
         tech = new StaffMember("S05", "Tech", Seniority.TECH);
-        for (StaffMember m : new StaffMember[]{attending, resident, nurse1, nurse2, tech}) {
+        for (StaffMember m : new StaffMember[] { attending, resident, nurse1, nurse2, tech }) {
             roster.addStaff(m);
         }
     }

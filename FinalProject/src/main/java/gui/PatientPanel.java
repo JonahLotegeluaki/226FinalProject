@@ -1,10 +1,8 @@
-
 package gui;
 
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
-
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -12,7 +10,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 
 public class PatientPanel extends JPanel {
-
     private JPanel leftPanel;
     private JPanel rightPanel;
 
@@ -57,20 +54,18 @@ public class PatientPanel extends JPanel {
         patientSearchResultArea = new JTextArea(20, 50);
         patientSearchResultArea.setEnabled(false);
         patientSearchResultArea.setFont(
-                new Font(Font.MONOSPACED, Font.BOLD, 16)
-        );
+                new Font(Font.MONOSPACED, Font.BOLD, 16));
 
         patientSearchResultArea.setText(
                 "  Patient ID:\n" +
-                "        Name:\n" +
-                "         Age:\n" +
-                "   Complaint:\n" +
-                "Triage Level:\n" +
-                "       Stage:\n" +
-                "        Room:\n" +
-                "Arrival Hour:\n" +
-                "Insurance ID:"
-        );
+                        "        Name:\n" +
+                        "         Age:\n" +
+                        "   Complaint:\n" +
+                        "Triage Level:\n" +
+                        "       Stage:\n" +
+                        "        Room:\n" +
+                        "Arrival Hour:\n" +
+                        "Insurance ID:");
 
         searchButton = new JButton("Search");
 

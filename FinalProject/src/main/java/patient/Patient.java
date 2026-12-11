@@ -10,9 +10,9 @@ public class Patient extends Person implements Comparable<Patient> {
     private String insuranceID;
     private String assignedStaffID;
 
-    public Patient(String patientID, String firstName, String lastName, int age, 
-                   String chiefComplaint, int triageLevel, String currentStage, 
-                   String assignedRoom, int arrivalHour, String insuranceID) {
+    public Patient(String patientID, String firstName, String lastName, int age,
+            String chiefComplaint, int triageLevel, String currentStage,
+            String assignedRoom, int arrivalHour, String insuranceID) {
         super(firstName, lastName, age);
         this.patientID = patientID;
         this.chiefComplaint = chiefComplaint;
@@ -117,8 +117,10 @@ public class Patient extends Person implements Comparable<Patient> {
 
     @Override
     public String toString() {
-        return String.format("%5s %14s %-20s %3d yrs    complaint %-30s level %-5d stage %-20s rm %-8s arrived hour %-8d insurance ID %-20s\n", 
-            patientID, firstName, lastName, age, chiefComplaint, triageLevel, currentStage, assignedRoom, arrivalHour, insuranceID);
+        return String.format(
+                "%5s %14s %-20s %3d yrs    complaint %-30s level %-5d stage %-20s rm %-8s arrived hour %-8d insurance ID %-20s\n",
+                patientID, firstName, lastName, age, chiefComplaint, triageLevel, currentStage, assignedRoom,
+                arrivalHour, insuranceID);
     }
 
     // Implement Comparable so that Collections.sort can work for patientID
@@ -127,6 +129,7 @@ public class Patient extends Person implements Comparable<Patient> {
         String pid2 = compare.getPatientID();
         return this.patientID.compareTo(pid2);
     }
+
     public int compareTo(String compare) {
         String pid2 = compare;
         return this.patientID.compareTo(pid2);
