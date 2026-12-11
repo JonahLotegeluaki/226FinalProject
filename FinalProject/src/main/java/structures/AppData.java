@@ -5,13 +5,11 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.google.gson.Gson;
-
 import hospital.Appointment;
 import hospital.EmergencyWaitingRoom;
 import patient.PatientRegistry;
 import staff.StaffRoster;
+import com.google.gson.Gson;
 
 public class AppData {
     public PatientRegistry registry;

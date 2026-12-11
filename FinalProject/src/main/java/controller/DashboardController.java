@@ -1,4 +1,3 @@
-
 package controller;
 
 import java.time.LocalDateTime;
@@ -7,9 +6,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
 import javax.swing.JOptionPane;
-
 import gui.DashboardPanel;
 import gui.MainWindow;
 import hospital.Appointment;
@@ -24,11 +21,9 @@ public class DashboardController {
     private AppData ad;
     private MainWindow window;
 
-    private final DateTimeFormatter inputFormatter =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private final DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private final DateTimeFormatter displayFormatter =
-            DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a");
+    private final DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a");
 
     public DashboardController(MainWindow window, DashboardPanel panel, AppData data) {
 
@@ -44,7 +39,7 @@ public class DashboardController {
         panel.setAddAppointmentListener(e -> addAppointment());
 
         updateDashboard();
-}
+    }
 
     // Updates all dashboard information
     public void updateDashboard() {
@@ -56,19 +51,17 @@ public class DashboardController {
 
         // Update waiting room information
         panel.getWaitingRoomLabel().setText(
-                String.format("Waiting Room: %d", ad.waitingRoom.size())
-        );
+                String.format("Waiting Room: %d", ad.waitingRoom.size()));
 
         String waitingRoomText = String.format(
                 "Triage 1: %d waiting\n" +
-                "Triage 2: %d waiting\n" +
-                "Triage 3: %d waiting\n" +
-                "Triage 4: %d waiting",
+                        "Triage 2: %d waiting\n" +
+                        "Triage 3: %d waiting\n" +
+                        "Triage 4: %d waiting",
                 ad.waitingRoom.queueLevelSize(1),
                 ad.waitingRoom.queueLevelSize(2),
                 ad.waitingRoom.queueLevelSize(3),
-                ad.waitingRoom.queueLevelSize(4)
-        );
+                ad.waitingRoom.queueLevelSize(4));
 
         panel.getWaitingRoomArea().setText(waitingRoomText);
 
@@ -86,27 +79,28 @@ public class DashboardController {
 
     // Loads all residents and attending physicians into the dropdown
     private void updateDoctorDropdown() {
-    StaffMember selectedDoctor = panel.getSelectedDoctor();
+        StaffMember selectedDoctor = panel.getSelectedDoctor();
 
-    panel.clearDoctors();
+        panel.clearDoctors();
 
-    if (ad.roster == null) return;
+        if (ad.roster == null)
+            return;
 
-    for (StaffMember doctor : ad.roster.getDoctors()) {
-        panel.addDoctor(doctor);
-    }
+        for (StaffMember doctor : ad.roster.getDoctors()) {
+            panel.addDoctor(doctor);
+        }
 
-    if (selectedDoctor != null) {
-        for (int i = 0; i < panel.getDoctorCount(); i++) {
-            StaffMember doctor = panel.getDoctorAt(i);
+        if (selectedDoctor != null) {
+            for (int i = 0; i < panel.getDoctorCount(); i++) {
+                StaffMember doctor = panel.getDoctorAt(i);
 
-            if (doctor.getStaffId().equals(selectedDoctor.getStaffId())) {
-                panel.setSelectedDoctor(doctor);
-                break;
+                if (doctor.getStaffId().equals(selectedDoctor.getStaffId())) {
+                    panel.setSelectedDoctor(doctor);
+                    break;
+                }
             }
         }
     }
-}
 
     // Adds a new appointment
     private void addAppointment() {
@@ -123,8 +117,7 @@ public class DashboardController {
                     panel,
                     "Please fill out all appointment fields and select a doctor.",
                     "Missing Information",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -134,8 +127,7 @@ public class DashboardController {
                     panel,
                     "No patient registry is loaded.",
                     "Patient Not Found",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -146,8 +138,7 @@ public class DashboardController {
                     panel,
                     "No patient exists with ID: " + patientID,
                     "Patient Not Found",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -161,8 +152,7 @@ public class DashboardController {
                     panel,
                     "Please select a valid doctor.",
                     "Invalid Doctor",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -172,18 +162,16 @@ public class DashboardController {
         try {
             appointmentDateTime = LocalDateTime.parse(
                     dateTimeText,
-                    inputFormatter
-            );
+                    inputFormatter);
 
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(
                     panel,
                     "Please enter the date and time in this format:\n" +
-                    "yyyy-MM-dd HH:mm\n\n" +
-                    "Example: 2026-12-05 10:30",
+                            "yyyy-MM-dd HH:mm\n\n" +
+                            "Example: 2026-12-05 10:30",
                     "Invalid Date",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -193,8 +181,7 @@ public class DashboardController {
                     panel,
                     "Appointment date and time must be in the future.",
                     "Invalid Date",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -203,8 +190,7 @@ public class DashboardController {
                 patientID,
                 assignedDoctor.getStaffId(),
                 appointmentDateTime.format(inputFormatter),
-                confirmed
-        );
+                confirmed);
 
         ad.appointments.add(appointment);
 
@@ -231,8 +217,7 @@ public class DashboardController {
             try {
                 LocalDateTime dateTime = LocalDateTime.parse(
                         appointment.getDateTime(),
-                        inputFormatter
-                );
+                        inputFormatter);
 
                 if (dateTime.isAfter(now)) {
                     upcomingAppointments.add(appointment);
@@ -245,20 +230,15 @@ public class DashboardController {
 
         // Sort appointments from soonest to latest
         upcomingAppointments.sort(
-                Comparator.comparing(appointment ->
-                        LocalDateTime.parse(
-                                appointment.getDateTime(),
-                                inputFormatter
-                        )
-                )
-        );
+                Comparator.comparing(appointment -> LocalDateTime.parse(
+                        appointment.getDateTime(),
+                        inputFormatter)));
 
         // Add appointments to the table
         for (Appointment appointment : upcomingAppointments) {
 
             StaffMember doctor = ad.roster.findById(
-                    appointment.getDoctorID()
-            );
+                    appointment.getDoctorID());
 
             String doctorName = doctor == null
                     ? "Unknown Doctor"
@@ -266,8 +246,7 @@ public class DashboardController {
 
             LocalDateTime dateTime = LocalDateTime.parse(
                     appointment.getDateTime(),
-                    inputFormatter
-            );
+                    inputFormatter);
 
             String formattedDate = dateTime.format(displayFormatter);
 
@@ -279,8 +258,7 @@ public class DashboardController {
                     appointment.getPatientID(),
                     doctorName,
                     formattedDate,
-                    confirmation
-            );
+                    confirmation);
         }
     }
 }

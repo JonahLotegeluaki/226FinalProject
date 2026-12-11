@@ -2,10 +2,8 @@ package patient.optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import patient.Patient;
 import patient.PatientRegistry;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 public class AdvancedPatientRegistryChecks {
@@ -58,8 +56,7 @@ public class AdvancedPatientRegistryChecks {
 
     private Patient patient(String id) {
         return new Patient(
-            id, "Test", "Patient", 40, "Test", 3,
-            "Waiting", "Room1", 12, "INS1"
-        );
+                id, "Test", "Patient", 40, "Test", 3,
+                "Waiting", "Room1", 12, "INS1");
     }
 }

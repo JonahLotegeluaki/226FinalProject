@@ -1,10 +1,8 @@
-
 package gui;
 
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
-
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -14,7 +12,6 @@ import javax.swing.JTextArea;
 import net.miginfocom.swing.MigLayout;
 
 public class PatientPanel extends JPanel {
-
     private JPanel leftPanel;
     private JPanel rightPanel;
 

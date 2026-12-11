@@ -37,52 +37,51 @@ public class TreatmentHistory {
     }
 
     public String displayHistoryForPatient(String patientID) {
-    StringBuilder result = new StringBuilder();
+        StringBuilder result = new StringBuilder();
 
-    for (TreatmentRecord record : allRecords.toList()) {
-        if (patientID.equals(record.getPatientID())) {
-            result.append(record.toString()).append("\n");
+        for (TreatmentRecord record : allRecords.toList()) {
+            if (patientID.equals(record.getPatientID())) {
+                result.append(record.toString()).append("\n");
+            }
         }
-    }
 
-    return result.length() == 0
-            ? "No treatment history for this patient."
-            : result.toString();
-}
+        return result.length() == 0
+                ? "No treatment history for this patient."
+                : result.toString();
+    }
 
     public void addStaffAssignment(String patientID, String treatment,
-                               String timestamp, String performedBy) {
-    TreatmentRecord record = new TreatmentRecord(
-        patientID, treatment, timestamp, performedBy, true
-    );
+            String timestamp, String performedBy) {
+        TreatmentRecord record = new TreatmentRecord(
+                patientID, treatment, timestamp, performedBy, true);
 
-    allRecords.push(record);
-}
+        allRecords.push(record);
+    }
 
     public TreatmentRecord undoLastStaffAssignment() {
-    java.util.List<TreatmentRecord> records = allRecords.toList();
+        java.util.List<TreatmentRecord> records = allRecords.toList();
 
-    TreatmentRecord assignmentToRemove = null;
+        TreatmentRecord assignmentToRemove = null;
 
-    for (TreatmentRecord record : records) {
-        if (record.isStaffAssignment()) {
-            assignmentToRemove = record;
-            break;
+        for (TreatmentRecord record : records) {
+            if (record.isStaffAssignment()) {
+                assignmentToRemove = record;
+                break;
+            }
         }
+
+        if (assignmentToRemove == null)
+            return null;
+
+        allRecords = new LinkedStack<>();
+
+        for (int i = records.size() - 1; i >= 0; i--) {
+            TreatmentRecord record = records.get(i);
+
+            if (record != assignmentToRemove)
+                allRecords.push(record);
+        }
+
+        return assignmentToRemove;
     }
-
-    if (assignmentToRemove == null)
-        return null;
-
-    allRecords = new LinkedStack<>();
-
-    for (int i = records.size() - 1; i >= 0; i--) {
-        TreatmentRecord record = records.get(i);
-
-        if (record != assignmentToRemove)
-            allRecords.push(record);
-    }
-
-    return assignmentToRemove;
-}
 }

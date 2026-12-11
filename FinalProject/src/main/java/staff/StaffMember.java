@@ -29,7 +29,8 @@ public class StaffMember implements Comparable<StaffMember> {
         return caseLoad;
     }
 
-    // Package-private so only StaffRoster can change the load (see "Updating a Load" in the assignment).
+    // Package-private so only StaffRoster can change the load (see "Updating a
+    // Load" in the assignment).
     void setCaseLoad(int caseLoad) {
         this.caseLoad = caseLoad;
     }
@@ -38,9 +39,8 @@ public class StaffMember implements Comparable<StaffMember> {
     @Override
     public int compareTo(StaffMember other) {
         if (this.caseLoad == other.getCaseLoad())
-            return this.seniority.equals(other.getSeniority()) ? 
-                this.staffId.compareTo(other.getStaffId()) :
-                this.seniority.compareTo(other.getSeniority());
+            return this.seniority.equals(other.getSeniority()) ? this.staffId.compareTo(other.getStaffId())
+                    : this.seniority.compareTo(other.getSeniority());
         return Integer.compare(this.caseLoad, other.getCaseLoad());
     }
 
