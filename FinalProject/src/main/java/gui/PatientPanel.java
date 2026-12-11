@@ -11,6 +11,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 
+import net.miginfocom.swing.MigLayout;
+
 public class PatientPanel extends JPanel {
 
     private JPanel leftPanel;
@@ -38,15 +40,13 @@ public class PatientPanel extends JPanel {
     private JTextArea addPatientResultArea;
 
     public PatientPanel() {
-        // Two-column layout
-        GridLayout layout = new GridLayout(1, 2);
-        setLayout(layout);
+        setLayout(new MigLayout("insets 5%, gap 10, fillx", "[50%][50%]"));
 
         leftPanel = new JPanel();
-        leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
+        leftPanel.setLayout(new MigLayout("gap 10, wrap 1, align right", "[grow, fill]"));
 
         rightPanel = new JPanel();
-        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        rightPanel.setLayout(new MigLayout("gap 10, wrap 1, align left", "[grow, fill]"));
 
         // LEFT PANEL: Patient Search
         patientSearchLabel = new JLabel("Search Registry", JLabel.CENTER);
@@ -57,20 +57,19 @@ public class PatientPanel extends JPanel {
         patientSearchResultArea = new JTextArea(20, 50);
         patientSearchResultArea.setEnabled(false);
         patientSearchResultArea.setFont(
-                new Font(Font.MONOSPACED, Font.BOLD, 16)
-        );
+                new Font(Font.MONOSPACED, Font.BOLD, 16));
 
         patientSearchResultArea.setText(
                 "  Patient ID:\n" +
-                "        Name:\n" +
-                "         Age:\n" +
-                "   Complaint:\n" +
-                "Triage Level:\n" +
-                "       Stage:\n" +
-                "        Room:\n" +
-                "Arrival Hour:\n" +
-                "Insurance ID:"
-        );
+                        "        Name:\n" +
+                        "         Age:\n" +
+                        "   Complaint:\n" +
+                        "Triage Level:\n" +
+                        "       Stage:\n" +
+                        "        Room:\n" +
+                        "Arrival Hour:\n" +
+                        "Insurance ID:");
+        patientSearchResultArea.setLineWrap(true);
 
         searchButton = new JButton("Search");
 
@@ -95,7 +94,7 @@ public class PatientPanel extends JPanel {
 
         addPatientButton = new JButton("Add Patient");
 
-        addPatientResultArea = new JTextArea(20, 50);
+        addPatientResultArea = new JTextArea(3, 40);
         addPatientResultArea.setEnabled(false);
         addPatientResultArea.setText("Patient add results\nPlaceholder");
 
