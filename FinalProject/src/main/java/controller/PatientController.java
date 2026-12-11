@@ -1,12 +1,9 @@
-
 package controller;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.time.LocalTime;
-
 import javax.swing.JOptionPane;
-
 import gui.MainWindow;
 import gui.PatientPanel;
 import patient.Patient;
@@ -14,7 +11,6 @@ import patient.PatientRegistry;
 import structures.AppData;
 
 public class PatientController {
-
     private MainWindow window;
 
     public PatientController(MainWindow window, PatientPanel panel, AppData ad) {
@@ -72,14 +68,14 @@ public class PatientController {
 
                 String result = String.format(
                         "  Patient ID: %s\n" +
-                        "        Name: %s %s\n" +
-                        "         Age: %d\n" +
-                        "   Complaint: %s\n" +
-                        "Triage Level: %d\n" +
-                        "       Stage: %s\n" +
-                        "        Room: %s\n" +
-                        "Arrival Hour: %d\n" +
-                        "Insurance ID: %s",
+                                "        Name: %s %s\n" +
+                                "         Age: %d\n" +
+                                "   Complaint: %s\n" +
+                                "Triage Level: %d\n" +
+                                "       Stage: %s\n" +
+                                "        Room: %s\n" +
+                                "Arrival Hour: %d\n" +
+                                "Insurance ID: %s",
                         patient.getPatientID(),
                         patient.getFirstName(),
                         patient.getLastName(),
@@ -89,8 +85,7 @@ public class PatientController {
                         patient.getCurrentStage(),
                         patient.getAssignedRoom(),
                         patient.getArrivalHour(),
-                        patient.getInsuranceID()
-                );
+                        patient.getInsuranceID());
 
                 panel.setSearchResultText(result);
             }
@@ -124,8 +119,7 @@ public class PatientController {
 
                     showError(
                             "Missing Information",
-                            "Please fill out all required (*) fields."
-                    );
+                            "Please fill out all required (*) fields.");
                     return;
                 }
 
@@ -143,8 +137,7 @@ public class PatientController {
                             stage,
                             room,
                             LocalTime.now().getHour(),
-                            insuranceID
-                    );
+                            insuranceID);
 
                     // Initialize registry if necessary
                     if (ad.registry == null) {
@@ -155,8 +148,7 @@ public class PatientController {
                     if (ad.registry.getPatientByID(patientID) != null) {
                         showError(
                                 "Duplicate Patient",
-                                "The specified patient ID already exists."
-                        );
+                                "The specified patient ID already exists.");
                         return;
                     }
 
@@ -164,8 +156,7 @@ public class PatientController {
                     if (!ad.waitingRoom.addPatient(patient)) {
                         showError(
                                 "Triage Lane Full",
-                                "Triage lane " + patient.getTriageLevel() + " is full."
-                        );
+                                "Triage lane " + patient.getTriageLevel() + " is full.");
                         return;
                     }
 
@@ -178,8 +169,7 @@ public class PatientController {
                                 window,
                                 "Patient added successfully!",
                                 "Success",
-                                JOptionPane.INFORMATION_MESSAGE
-                        );
+                                JOptionPane.INFORMATION_MESSAGE);
 
                         window.setSessionModified(true);
                     }
@@ -190,8 +180,7 @@ public class PatientController {
                 } catch (NumberFormatException ex) {
                     showError(
                             "Invalid Input",
-                            "Triage level and age must be valid numbers."
-                    );
+                            "Triage level and age must be valid numbers.");
                 }
             }
         };

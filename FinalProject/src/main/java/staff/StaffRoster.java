@@ -5,15 +5,16 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.TreeMap;
 import java.util.TreeSet;
-
 import hospital.TreatmentHistory;
 import hospital.TreatmentRecord;
 
 public class StaffRoster {
-    // Week 3 stack-based history; every assignment is recorded here so it can be undone.
+    // Week 3 stack-based history; every assignment is recorded here so it can be
+    // undone.
     private final TreatmentHistory history = new TreatmentHistory();
 
-    // Outer map groups staff by seniority; each inner set is sorted by StaffMember's ordering.
+    // Outer map groups staff by seniority; each inner set is sorted by
+    // StaffMember's ordering.
     private final TreeMap<Seniority, TreeSet<StaffMember>> tiers = new TreeMap<>();
 
     // Initialize the roster
@@ -27,23 +28,29 @@ public class StaffRoster {
     public void addStaff(StaffMember staff) {
         if (findById(staff.getStaffId()) == null)
             tiers.get(staff.getSeniority()).add(staff);
-        else throw new IllegalArgumentException();
+        else
+            throw new IllegalArgumentException();
     }
 
-    // Pick the least-loaded staff member at or above "required", raise their load by 1, and return them.
+    // Pick the least-loaded staff member at or above "required", raise their load
+    // by 1, and return them.
     public StaffMember assign(Seniority required) {
-        if (this.size() == 0) return null;
+        if (this.size() == 0)
+            return null;
         java.util.ArrayList<StaffMember> l = new java.util.ArrayList<>();
         // Picks the lowest from each set
         for (Seniority s : Seniority.values()) {
             if (s.compareTo(required) >= 0 && tiers.get(s).size() > 0) // Get required seniority level
                 l.add(tiers.get(s).first());
         }
-        if (l.size() == 0) throw new NoSuchElementException();
+        if (l.size() == 0)
+            throw new NoSuchElementException();
         // Finds whoever has the lowest in all
         StaffMember m = l.get(0);
-        if (l.size() != 1) for (StaffMember mem : l)
-            if (mem.compareTo(m) < 0) m = mem;
+        if (l.size() != 1)
+            for (StaffMember mem : l)
+                if (mem.compareTo(m) < 0)
+                    m = mem;
         // Add to the case load
         changeLoad(m, m.getCaseLoad() + 1);
         return m;
@@ -51,7 +58,8 @@ public class StaffRoster {
 
     // Lower the staff member's load by 1 (never below 0) and keep the tree ordered.
     public void release(StaffMember staff) {
-        if (!tiers.get(staff.getSeniority()).contains(staff)) throw new NoSuchElementException();
+        if (!tiers.get(staff.getSeniority()).contains(staff))
+            throw new NoSuchElementException();
         int load = staff.getCaseLoad();
         if (load > 0)
             changeLoad(staff, load - 1);
@@ -74,71 +82,76 @@ public class StaffRoster {
         }
     }
 
-    // Remove the member, set the new load, then add them back (the only safe way to change a load).
+    // Remove the member, set the new load, then add them back (the only safe way to
+    // change a load).
     private void changeLoad(StaffMember member, int newLoad) {
         tiers.get(member.getSeniority()).remove(member);
         member.setCaseLoad(newLoad);
         tiers.get(member.getSeniority()).add(member);
     }
 
-    // Call assign(), record the treatment in history with the chosen staffId, and return that staff member.
+    // Call assign(), record the treatment in history with the chosen staffId, and
+    // return that staff member.
     public StaffMember assignTreatment(String patientID, String treatment,
-                                   String timestamp, Seniority required) {
-    StaffMember m = assign(required);
+            String timestamp, Seniority required) {
+        StaffMember m = assign(required);
 
-    if (m == null)
-        throw new NoSuchElementException("No staff available.");
+        if (m == null)
+            throw new NoSuchElementException("No staff available.");
 
-    history.addStaffAssignment(
-        patientID, treatment, timestamp, m.getStaffId()
-    );
+        history.addStaffAssignment(
+                patientID, treatment, timestamp, m.getStaffId());
 
-    return m;
-}
-
-    // Pop the globally most recent treatment with your Week 3 undo, release whoever performed it, and return them (null if none).
-   public StaffMember undoLastAssignment() {
-    TreatmentRecord rec = undoLastAssignmentRecord();
-
-    if (rec == null) return null;
-
-    return findById(rec.getPerformedBy());
-}
-
-    public TreatmentRecord undoLastAssignmentRecord() {
-    TreatmentRecord rec = history.undoLastStaffAssignment();
-
-    if (rec == null)
-        return null;
-
-    StaffMember m = findById(rec.getPerformedBy());
-
-    if (m != null && m.getCaseLoad() > 0) {
-        changeLoad(m, m.getCaseLoad() - 1);
+        return m;
     }
 
-    return rec;
-}
+    // Pop the globally most recent treatment with your Week 3 undo, release whoever
+    // performed it, and return them (null if none).
+    public StaffMember undoLastAssignment() {
+        TreatmentRecord rec = undoLastAssignmentRecord();
 
-    // Return the staff member with this staffId, or null if they are not in the roster.
+        if (rec == null)
+            return null;
+
+        return findById(rec.getPerformedBy());
+    }
+
+    public TreatmentRecord undoLastAssignmentRecord() {
+        TreatmentRecord rec = history.undoLastStaffAssignment();
+
+        if (rec == null)
+            return null;
+
+        StaffMember m = findById(rec.getPerformedBy());
+
+        if (m != null && m.getCaseLoad() > 0) {
+            changeLoad(m, m.getCaseLoad() - 1);
+        }
+
+        return rec;
+    }
+
+    // Return the staff member with this staffId, or null if they are not in the
+    // roster.
     public StaffMember findById(String staffId) {
         for (Seniority s : Seniority.values())
             for (StaffMember m : (StaffMember[]) tiers.get(s).toArray(new StaffMember[tiers.get(s).size()])) {
-                if (m.getStaffId().equals(staffId)) return m;
+                if (m.getStaffId().equals(staffId))
+                    return m;
             }
         return null;
     }
 
     // Add a regular treatment to the history without changing staff workload.
     public void addTreatment(String patientID, String treatment,
-                            String timestamp, String performedBy) {
+            String timestamp, String performedBy) {
         history.addTreatment(patientID, treatment, timestamp, performedBy);
     }
 
     // Return the treatment history for one patient.
     public String displayHistoryForPatient(String patientID) {
         return history.displayHistoryForPatient(patientID);
-}
+    }
 
     // Return all doctors in the roster
     public List<StaffMember> getDoctors() {
