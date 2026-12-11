@@ -1,9 +1,7 @@
-
 package controller;
 
 import gui.NavigationPanel;
 import structures.HospitalGraph;
-
 import java.util.List;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;

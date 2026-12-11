@@ -1,4 +1,3 @@
-
 package gui;
 
 import java.awt.BorderLayout;
@@ -6,7 +5,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
-
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -16,7 +14,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-
 import staff.Seniority;
 
 public class CarePanel extends JPanel {
@@ -70,15 +67,13 @@ public class CarePanel extends JPanel {
         JPanel leftColumn = new JPanel();
         leftColumn.setLayout(new BoxLayout(leftColumn, BoxLayout.Y_AXIS));
         leftColumn.setBorder(
-            BorderFactory.createEmptyBorder(5, 5, 5, 5)
-        );
+                BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
         patientIDLabel = styleLabel(new JLabel("Patient ID: "));
         patientNameLabel = styleLabel(new JLabel("Name: "));
         patientStageLabel = styleLabel(new JLabel("Stage: "));
         assignedStaffLabel = styleLabel(
-            new JLabel("Assigned Staff: Not assigned")
-        );
+                new JLabel("Assigned Staff: Not assigned"));
 
         leftColumn.add(patientIDLabel);
         leftColumn.add(patientNameLabel);
@@ -103,8 +98,7 @@ public class CarePanel extends JPanel {
 
         // Assignment buttons side by side
         JPanel assignmentButtons = new JPanel(
-            new FlowLayout(FlowLayout.LEFT, 8, 0)
-        );
+                new FlowLayout(FlowLayout.LEFT, 8, 0));
 
         assignStaffButton = new JButton("Assign Staff");
         undoAssignmentButton = new JButton("Undo Last Assignment");
@@ -123,11 +117,9 @@ public class CarePanel extends JPanel {
         addTreatmentButton = new JButton("Add Treatment");
 
         treatmentBox.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 38)
-        );
+                new Dimension(Integer.MAX_VALUE, 38));
         performedByBox.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 38)
-        );
+                new Dimension(Integer.MAX_VALUE, 38));
 
         treatmentBox.setAlignmentX(LEFT_ALIGNMENT);
         performedByBox.setAlignmentX(LEFT_ALIGNMENT);
@@ -145,8 +137,7 @@ public class CarePanel extends JPanel {
         JPanel rightColumn = new JPanel(new BorderLayout(5, 8));
 
         JLabel historyLabel = styleLabel(
-            new JLabel("Patient History")
-        );
+                new JLabel("Patient History"));
 
         historyArea = new JTextArea();
         historyArea.setEditable(false);
@@ -155,14 +146,12 @@ public class CarePanel extends JPanel {
 
         JScrollPane historyScrollPane = new JScrollPane(historyArea);
         historyScrollPane.setPreferredSize(
-            new Dimension(450, 400)
-        );
+                new Dimension(450, 400));
 
         dischargeButton = new JButton("Discharge Patient");
 
         JPanel dischargePanel = new JPanel(
-            new FlowLayout(FlowLayout.RIGHT)
-        );
+                new FlowLayout(FlowLayout.RIGHT));
         dischargePanel.add(dischargeButton);
 
         rightColumn.add(historyLabel, BorderLayout.NORTH);
@@ -218,7 +207,7 @@ public class CarePanel extends JPanel {
         historyArea.setText(result);
     }
 
-   // Button listeners
+    // Button listeners
 
     public void setPatientSelectListener(ActionListener listener) {
         for (ActionListener old : patientSelectButton.getActionListeners()) {
