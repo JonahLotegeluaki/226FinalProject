@@ -61,12 +61,17 @@ public class MainWindow extends JFrame {
         setJMenuBar(menuBar);
 
         // Create a layout with a fixed size clock bar and fill the rest with content
-        setLayout(new MigLayout("insets 20, wrap 1, gap 10", "[grow]", "[5%!]5[grow]"));
+        setLayout(new MigLayout("insets 20 20 20 20, gap 10", "[grow, fill]",
+                "[]15[grow, fill]"));
 
         // Clock setup
         clockLabel = new JLabel();
         clockLabel.setFont(clockLabel.getFont().deriveFont(20f));
-        add(clockLabel, "align center");
+        JPanel clockPanel = new JPanel(new MigLayout("insets 0, fillx", "[grow, fill][450px!][grow, fill]"));
+        clockPanel.add(new JPanel(), "grow");
+        clockPanel.add(clockLabel, "growx");
+        clockPanel.add(new JPanel(), "grow");
+        add(clockPanel, "wrap");
 
         // The tabbed screens
         dashboardPanel = new DashboardPanel();

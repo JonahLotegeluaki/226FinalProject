@@ -1,4 +1,3 @@
-import java.awt.Font;
 import java.io.IOException;
 import javax.swing.UIManager;
 import controller.CareController;
@@ -16,7 +15,6 @@ import structures.HospitalGraph;
 import com.formdev.flatlaf.*;
 
 public class Main {
-    private static Font font;
     private static CareController ctCare;
     private static MainWindow window;
     private static AppData ad;
