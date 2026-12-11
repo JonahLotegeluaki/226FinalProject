@@ -3,7 +3,6 @@ package gui;
 import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import javax.swing.BoxLayout;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -14,8 +13,9 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.Timer;
-import javax.swing.UIManager;
 import javax.swing.filechooser.FileNameExtensionFilter;
+
+import net.miginfocom.swing.MigLayout;
 
 public class MainWindow extends JFrame {
     private DashboardPanel dashboardPanel;
@@ -42,13 +42,6 @@ public class MainWindow extends JFrame {
         setSize(1000, 800);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Use a consisten LAF accros platforms
-        try {
-            UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
-        } catch (Exception e) {
-            System.err.printf("Error occured setting look and feel: %s\n", e.getMessage());
-        }
-
         // The menu bar
         menuBar = new JMenuBar();
         // File
@@ -65,12 +58,18 @@ public class MainWindow extends JFrame {
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
 
-        setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
+        // Create a layout with a fixed size clock bar and fill the rest with content
+        setLayout(new MigLayout("insets 20 20 20 20, gap 10", "[grow, fill]",
+                "[]15[grow, fill]"));
 
         // Clock setup
         clockLabel = new JLabel();
         clockLabel.setFont(clockLabel.getFont().deriveFont(20f));
-        add(clockLabel);
+        JPanel clockPanel = new JPanel(new MigLayout("insets 0, fillx", "[grow, fill][450px!][grow, fill]"));
+        clockPanel.add(new JPanel(), "grow");
+        clockPanel.add(clockLabel, "growx");
+        clockPanel.add(new JPanel(), "grow");
+        add(clockPanel, "wrap");
 
         // The tabbed screens
         dashboardPanel = new DashboardPanel();
@@ -83,7 +82,7 @@ public class MainWindow extends JFrame {
         tabs.addTab("Care", carePanel);
         tabs.addTab("Navigation", navigationPanel);
 
-        add(tabs);
+        add(tabs, "align center");
         setVisible(true);
 
         // Start the clock
