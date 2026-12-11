@@ -4,7 +4,6 @@ package controller;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.NoSuchElementException;
-
 import gui.CarePanel;
 import gui.MainWindow;
 import hospital.TreatmentRecord;
@@ -70,7 +69,8 @@ public class CareController {
 
     // Display the selected patient's information and treatment history.
     private void refreshPatient() {
-        if (selectedPatient == null) return;
+        if (selectedPatient == null)
+            return;
 
         String name = selectedPatient.getFirstName() + " "
                 + selectedPatient.getLastName();
@@ -78,8 +78,7 @@ public class CareController {
         panel.setPatientDetails(
                 selectedPatient.getPatientID(),
                 name,
-                selectedPatient.getCurrentStage()
-        );
+                selectedPatient.getCurrentStage());
 
         String staffID = selectedPatient.getAssignedStaffID();
 
@@ -89,15 +88,12 @@ public class CareController {
             StaffMember staff = ad.roster.findById(staffID);
 
             panel.setAssignedStaff(
-                    staff == null ? "Staff ID: " + staffID : staff.getName()
-            );
+                    staff == null ? "Staff ID: " + staffID : staff.getName());
         }
 
         panel.setPatientHistory(
                 ad.roster.displayHistoryForPatient(
-                        selectedPatient.getPatientID()
-                )
-        );
+                        selectedPatient.getPatientID()));
     }
 
     // Assign the least-loaded qualified staff member.
@@ -114,8 +110,7 @@ public class CareController {
                     selectedPatient.getPatientID(),
                     "Staff assigned",
                     getTimestamp(),
-                    required
-            );
+                    required);
 
             selectedPatient.setAssignedStaffID(staff.getStaffId());
 
@@ -182,8 +177,7 @@ public class CareController {
                 selectedPatient.getPatientID(),
                 treatment,
                 getTimestamp(),
-                staffID
-        );
+                staffID);
 
         markSessionModified();
         refreshPatient();
@@ -207,8 +201,7 @@ public class CareController {
                 window,
                 "Are you sure you want to discharge patient " + patientID + "?",
                 "Confirm Discharge",
-                javax.swing.JOptionPane.YES_NO_OPTION
-        );
+                javax.swing.JOptionPane.YES_NO_OPTION);
 
         if (confirm != javax.swing.JOptionPane.YES_OPTION) {
             return;
@@ -228,7 +221,6 @@ public class CareController {
     // Generate the timestamp used for treatment records.
     private String getTimestamp() {
         return LocalDateTime.now().format(
-                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-        );
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
     }
 }

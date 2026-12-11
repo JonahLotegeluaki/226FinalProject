@@ -1,9 +1,7 @@
 package hospital;
 
 import static org.junit.jupiter.api.Assertions.*;
-
 import org.junit.jupiter.api.Test;
-
 import patient.Patient;
 
 class SearchAlgorithmTests {
@@ -14,10 +12,13 @@ class SearchAlgorithmTests {
         Patient[] patients = new Patient[6];
         patients[0] = new Patient("P00001", "Alice", "Smith", 25, "Headache", 2, "Triage", "ER-001", 9, "INS-00001");
         patients[1] = new Patient("P00002", "Bob", "Jones", 35, "Back Pain", 3, "Treatment", "ER-002", 10, "INS-00002");
-        patients[2] = new Patient("P00003", "Cara", "Nguyen", 42, "Chest Pain", 1, "Waiting", "ER-003", 11, "INS-00003");
-        patients[3] = new Patient("P00004", "Dylan", "Brown", 51, "Shortness of Breath", 2, "Triage", "ER-004", 12, "INS-00004");
+        patients[2] = new Patient("P00003", "Cara", "Nguyen", 42, "Chest Pain", 1, "Waiting", "ER-003", 11,
+                "INS-00003");
+        patients[3] = new Patient("P00004", "Dylan", "Brown", 51, "Shortness of Breath", 2, "Triage", "ER-004", 12,
+                "INS-00004");
         patients[4] = new Patient("P00005", "Emma", "Davis", 27, "Nausea", 4, "Recovery", "ER-005", 13, "INS-00005");
-        patients[5] = new Patient("P00006", "Frank", "Miller", 60, "Fractured Arm", 3, "Treatment", "ER-006", 14, "INS-00006");
+        patients[5] = new Patient("P00006", "Frank", "Miller", 60, "Fractured Arm", 3, "Treatment", "ER-006", 14,
+                "INS-00006");
         return patients;
     }
 
@@ -56,7 +57,8 @@ class SearchAlgorithmTests {
         Patient[] patients = buildSortedPatients();
         Patient result = tester.logNSearch(patients, "P00003");
         assertNotNull(result, "Alternative logarithmic search should find a valid patient.");
-        assertEquals("P00003", result.getPatientID(), "Alternative logarithmic search should return the matching record.");
+        assertEquals("P00003", result.getPatientID(),
+                "Alternative logarithmic search should return the matching record.");
     }
 
     @Test

@@ -1,9 +1,7 @@
 package hospital;
 
 import org.junit.jupiter.api.Test;
-
 import patient.Patient;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class EmergencyWaitingRoomTest {

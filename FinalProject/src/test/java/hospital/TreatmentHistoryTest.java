@@ -15,11 +15,11 @@ class TreatmentHistoryTest {
         String displayed = history.displayHistory();
 
         assertEquals("[2026-09-27 09:10 | P001 | Medication, "
-            + "2026-09-27 09:05 | P002 | X-ray, "
-            + "2026-09-27 09:00 | P001 | Assessment]", displayed);
+                + "2026-09-27 09:05 | P002 | X-ray, "
+                + "2026-09-27 09:00 | P001 | Assessment]", displayed);
         assertEquals("Medication", history.undoLastAction().getTreatmentName());
         assertEquals("[2026-09-27 09:05 | P002 | X-ray, "
-            + "2026-09-27 09:00 | P001 | Assessment]", history.displayHistory());
+                + "2026-09-27 09:00 | P001 | Assessment]", history.displayHistory());
     }
 
     @Test

@@ -3,7 +3,6 @@ package gui;
 import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-
 import javax.swing.BoxLayout;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -33,7 +32,6 @@ public class MainWindow extends JFrame {
     private JTabbedPane tabs;
     private JLabel clockLabel;
     private Timer timer;
-
     private String sessionFilename;
 
     // Normal constructor: opens the GUI and starts the clock

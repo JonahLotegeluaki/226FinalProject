@@ -18,11 +18,7 @@ public class EmergencyWaitingRoom {
         level4 = new LinkedQueue<>();
     }
 
-    /**
-     * Add a patient to the FIFO lane matching their triage level.
-     *
-     * @return true if added; false for null patients or levels outside 1-4
-     */
+    // Add a patient to the FIFO lane matching their triage level.
     public boolean addPatient(Patient patient) {
         if (patient == null)
             return false;
@@ -54,9 +50,7 @@ public class EmergencyWaitingRoom {
         return true;
     }
 
-    /**
-     * Remove the next patient, checking triage level 1 before level 2, and so on.
-     */
+    // Remove the next patient, checking triage level 1 before level 2, and so on.
     public Patient nextPatient() {
         Patient p = null;
         p = level1.dequeue();

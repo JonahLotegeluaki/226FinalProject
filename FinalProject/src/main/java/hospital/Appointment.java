@@ -1,15 +1,13 @@
-
 package hospital;
 
 public class Appointment {
-
     private String patientID;
     private String doctorID;
     private String dateTime;
     private boolean confirmed;
 
     public Appointment(String patientID, String doctorID,
-                       String dateTime, boolean confirmed) {
+            String dateTime, boolean confirmed) {
         this.patientID = patientID;
         this.doctorID = doctorID;
         this.dateTime = dateTime;
