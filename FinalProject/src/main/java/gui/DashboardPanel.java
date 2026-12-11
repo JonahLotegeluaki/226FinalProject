@@ -1,10 +1,8 @@
-
 package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridLayout;
-
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
@@ -18,7 +16,6 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
-
 import staff.StaffMember;
 
 public class DashboardPanel extends JPanel {
@@ -56,10 +53,9 @@ public class DashboardPanel extends JPanel {
         waitingRoomArea.setEditable(false);
         waitingRoomArea.setText(
                 "Triage 1: 0 waiting\n" +
-                "Triage 2: 0 waiting\n" +
-                "Triage 3: 0 waiting\n" +
-                "Triage 4: 0 waiting"
-        );
+                        "Triage 2: 0 waiting\n" +
+                        "Triage 3: 0 waiting\n" +
+                        "Triage 4: 0 waiting");
 
         leftPanel.add(waitingRoomLabel);
         leftPanel.add(new JScrollPane(waitingRoomArea));
@@ -72,9 +68,8 @@ public class DashboardPanel extends JPanel {
         staffArea.setEditable(false);
         staffArea.setText(
                 "Lowest load: \"\", 0\n" +
-                "Highest load: \"\", 0\n" +
-                "Idle: 0"
-        );
+                        "Highest load: \"\", 0\n" +
+                        "Idle: 0");
 
         rightPanel.add(staffLabel);
         rightPanel.add(new JScrollPane(staffArea));
@@ -85,8 +80,7 @@ public class DashboardPanel extends JPanel {
         // Appointment entry section
         JPanel appointmentEntryPanel = new JPanel(new GridLayout(2, 5, 8, 5));
         appointmentEntryPanel.setBorder(
-                BorderFactory.createTitledBorder("Add Appointment")
-        );
+                BorderFactory.createTitledBorder("Add Appointment"));
 
         patientIDField = new JTextField();
 
@@ -101,8 +95,7 @@ public class DashboardPanel extends JPanel {
                     boolean cellHasFocus) {
 
                 super.getListCellRendererComponent(
-                        list, value, index, isSelected, cellHasFocus
-                );
+                        list, value, index, isSelected, cellHasFocus);
 
                 if (value instanceof StaffMember) {
                     StaffMember doctor = (StaffMember) value;
@@ -115,8 +108,7 @@ public class DashboardPanel extends JPanel {
 
         dateTimeField = new JTextField();
         confirmationBox = new JComboBox<>(
-                new String[]{"Pending", "Confirmed"}
-        );
+                new String[] { "Pending", "Confirmed" });
 
         addAppointmentButton = new JButton("Add Appointment");
 
@@ -152,12 +144,10 @@ public class DashboardPanel extends JPanel {
 
         JPanel appointmentTablePanel = new JPanel(new BorderLayout());
         appointmentTablePanel.setBorder(
-                BorderFactory.createTitledBorder("Upcoming Appointments")
-        );
+                BorderFactory.createTitledBorder("Upcoming Appointments"));
         appointmentTablePanel.add(
                 new JScrollPane(appointmentTable),
-                BorderLayout.CENTER
-        );
+                BorderLayout.CENTER);
 
         // Combine appointment form and table
         JPanel appointmentPanel = new JPanel(new BorderLayout(5, 10));
@@ -227,7 +217,7 @@ public class DashboardPanel extends JPanel {
             String dateTime,
             String confirmation) {
 
-        appointmentTableModel.addRow(new Object[]{
+        appointmentTableModel.addRow(new Object[] {
                 patientID,
                 doctorName,
                 dateTime,
@@ -242,8 +232,7 @@ public class DashboardPanel extends JPanel {
     public void setAddAppointmentListener(
             java.awt.event.ActionListener listener) {
 
-        for (java.awt.event.ActionListener oldListener :
-                addAppointmentButton.getActionListeners()) {
+        for (java.awt.event.ActionListener oldListener : addAppointmentButton.getActionListeners()) {
             addAppointmentButton.removeActionListener(oldListener);
         }
 
@@ -260,9 +249,9 @@ public class DashboardPanel extends JPanel {
 
     public void setSelectedDoctor(StaffMember doctor) {
         doctorBox.setSelectedItem(doctor);
-}
+    }
 
-public JTable getAppointmentTable() {
-    return appointmentTable;
-}
+    public JTable getAppointmentTable() {
+        return appointmentTable;
+    }
 }

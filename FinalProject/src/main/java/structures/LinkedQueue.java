@@ -22,7 +22,8 @@ public class LinkedQueue<T> {
     }
 
     public void enqueue(T item) {
-        if (item == null) throw new IllegalArgumentException();
+        if (item == null)
+            throw new IllegalArgumentException();
         Node n = new Node(item);
         if (isEmpty()) {
             front = n;
@@ -35,7 +36,8 @@ public class LinkedQueue<T> {
     }
 
     public T dequeue() {
-        if (isEmpty()) return null;
+        if (isEmpty())
+            return null;
         T data = front.data;
         front = front.next;
         size--;
@@ -43,7 +45,8 @@ public class LinkedQueue<T> {
     }
 
     public T peekFront() {
-        if (isEmpty()) return null;
+        if (isEmpty())
+            return null;
         return front.data;
     }
 
@@ -58,18 +61,22 @@ public class LinkedQueue<T> {
     // OPTIONAL ===============
     public boolean checkSize() {
         int reccount = rec(0, front);
-        if (reccount != size) return false;
+        if (reccount != size)
+            return false;
         return true;
     }
+
     private int rec(int i, Node n) {
-        if (n == null) return i;
-        return rec(i+1, n.next);
+        if (n == null)
+            return i;
+        return rec(i + 1, n.next);
     }
     // ==========================
 
     @Override
     public String toString() {
-        if (isEmpty()) return "[]";
+        if (isEmpty())
+            return "[]";
         StringBuilder sb = new StringBuilder();
         sb.append('[');
         appendNodesRecursively(front, sb);
@@ -78,10 +85,11 @@ public class LinkedQueue<T> {
     }
 
     private void appendNodesRecursively(Node current, StringBuilder result) {
-        if (current == null) return;
+        if (current == null)
+            return;
         result.append(String.format(
-            current.next == null ? "%s" : "%s, ",
-            current.data.toString()));
+                current.next == null ? "%s" : "%s, ",
+                current.data.toString()));
         appendNodesRecursively(current.next, result);
 
     }

@@ -1,5 +1,4 @@
 package patient;
-// Switch from using ArrayList to a flat array implementation for patient storage.
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -24,7 +23,7 @@ public class PatientRegistry {
         if (size == patientRegistry.length) {
             Patient[] newReg = new Patient[patientRegistry.length + 5];
             // Copy data
-            for(int i = 0; i < patientRegistry.length; i++)
+            for (int i = 0; i < patientRegistry.length; i++)
                 newReg[i] = patientRegistry[i];
             patientRegistry = newReg;
         }
@@ -86,20 +85,20 @@ public class PatientRegistry {
      * @param index The index of the patient to remove
      * @return the removed Patient, or null if index is invalid
      */
-   public Patient removePatient(int index) {
-    if (index >= size || index < 0)
-        return null;
+    public Patient removePatient(int index) {
+        if (index >= size || index < 0)
+            return null;
 
-    Patient p = patientRegistry[index];
+        Patient p = patientRegistry[index];
 
-    for (int i = index; i < size - 1; i++)
-        patientRegistry[i] = patientRegistry[i + 1];
+        for (int i = index; i < size - 1; i++)
+            patientRegistry[i] = patientRegistry[i + 1];
 
-    patientRegistry[size - 1] = null;
-    size--;
+        patientRegistry[size - 1] = null;
+        size--;
 
-    return p;
-}
+        return p;
+    }
 
     /**
      * Updates a patient in the registry by matching patientID.
