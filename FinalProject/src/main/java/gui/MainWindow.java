@@ -1,3 +1,4 @@
+
 package gui;
 
 import java.io.File;
@@ -18,6 +19,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import net.miginfocom.swing.MigLayout;
 
 public class MainWindow extends JFrame {
+
     private DashboardPanel dashboardPanel;
     private PatientPanel patientPanel;
     private CarePanel carePanel;
@@ -34,7 +36,7 @@ public class MainWindow extends JFrame {
     private Timer timer;
     private String sessionFilename;
 
-    // Normal constructor: opens the GUI and starts the clock
+    // Normal constructor: displays the window and starts the clock
     public MainWindow(Runnable timerFn) {
         this(timerFn, true);
     }
@@ -51,6 +53,7 @@ public class MainWindow extends JFrame {
 
         // File menu
         JMenu fileMenu = new JMenu("File");
+
         openMenuItem = new JMenuItem("Open");
         saveMenuItem = new JMenuItem("Save");
         saveAsMenuItem = new JMenuItem("Save As");
@@ -77,13 +80,14 @@ public class MainWindow extends JFrame {
         clockPanel.add(new JPanel(), "grow");
         add(clockPanel, "wrap");
 
-        // The tabbed screens
+        // Create dashboard and other panels
         dashboardPanel = new DashboardPanel();
         patientPanel = new PatientPanel();
         carePanel = new CarePanel();
         navigationPanel = new NavigationPanel();
 
         tabs = new JTabbedPane();
+
         tabs.addTab("Dashboard", dashboardPanel);
         tabs.addTab("Patient", patientPanel);
         tabs.addTab("Care", carePanel);
@@ -102,21 +106,26 @@ public class MainWindow extends JFrame {
         clockLabel.setText(LocalDateTime.now().format(formatter));
 
         timer = new Timer(1000, e -> {
-            clockLabel.setText(LocalDateTime.now().format(formatter));
+            clockLabel.setText(
+                    LocalDateTime.now().format(formatter));
+
             timerFn.run();
         });
 
-        // Only start the timer when the actual application is running
+        // Start timer only for the actual application
         if (showWindow) {
             timer.start();
         }
     }
 
     public void setSessionModified(boolean val) {
-        if (val)
-            setTitle("*" + sessionFilename + " <> Hospital Management");
-        else
-            setTitle(sessionFilename + " <> Hospital Management");
+        if (val) {
+            setTitle("*" + sessionFilename
+                    + " <> Hospital Management");
+        } else {
+            setTitle(sessionFilename
+                    + " <> Hospital Management");
+        }
     }
 
     public JMenuItem getOpenMenuItem() {
@@ -140,12 +149,14 @@ public class MainWindow extends JFrame {
     }
 
     public void setSessionName(String text) {
-        if (text == null)
+        if (text == null) {
             sessionFilename = "[unsaved]";
-        else
+        } else {
             sessionFilename = text;
+        }
 
-        setTitle(sessionFilename + " <> Hospital Management");
+        setTitle(sessionFilename
+                + " <> Hospital Management");
     }
 
     // Return the requested panel if in range
@@ -163,6 +174,7 @@ public class MainWindow extends JFrame {
     // Called when Main wants a filename to open
     public String getFilenameOpen(String dialogTitle) {
         JFileChooser fc = new JFileChooser();
+
         fc.setDialogTitle(dialogTitle);
         fc.setAcceptAllFileFilterUsed(false);
         fc.addChoosableFileFilter(
@@ -173,13 +185,15 @@ public class MainWindow extends JFrame {
 
         if (res != JFileChooser.APPROVE_OPTION)
             return null;
-        else
-            return fc.getSelectedFile().getAbsolutePath();
+
+        return fc.getSelectedFile().getAbsolutePath();
     }
 
+    // Save file chooser
     // Called when Main wants a filename to save to
     public String getFilenameSave(String dialogTitle) {
         JFileChooser fc = new JFileChooser();
+
         fc.setDialogTitle(dialogTitle);
         fc.setAcceptAllFileFilterUsed(false);
         fc.addChoosableFileFilter(
@@ -190,8 +204,9 @@ public class MainWindow extends JFrame {
 
         if (res != JFileChooser.APPROVE_OPTION)
             return null;
-        else
-            return fc.getSelectedFile().getAbsolutePath();
+
+        return fc.getSelectedFile().getAbsolutePath();
+
     }
 
     public void errorDialog(String title, String message) {

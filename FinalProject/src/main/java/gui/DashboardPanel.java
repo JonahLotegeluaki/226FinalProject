@@ -250,4 +250,8 @@ public class DashboardPanel extends JPanel {
     public void setSelectedDoctor(StaffMember doctor) {
         doctorBox.setSelectedItem(doctor);
     }
+
+    public JTable getAppointmentTable() {
+        return appointmentTable;
+    }
 }
