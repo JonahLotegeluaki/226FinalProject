@@ -1,3 +1,4 @@
+
 package controller;
 
 import java.time.LocalDateTime;
@@ -31,10 +32,24 @@ public class CareController {
         panel.setDischargeListener(e -> dischargePatient());
     }
 
+    // Safely mark the session as modified.
+    private void markSessionModified() {
+        if (window != null) {
+            window.setSessionModified(true);
+        }
+    }
+
+    // Safely display an error message when a window is available.
+    private void showError(String title, String message) {
+        if (window != null) {
+            window.errorDialog(title, message);
+        }
+    }
+
     // Select a patient using their patient ID.
     private void selectPatient() {
         if (ad.registry == null) {
-            window.errorDialog("Patient Error", "No patient registry is loaded.");
+            showError("Patient Error", "No patient registry is loaded.");
             return;
         }
 
@@ -43,7 +58,7 @@ public class CareController {
         Patient patient = ad.registry.getPatientByID(patientID);
 
         if (patient == null) {
-            window.errorDialog("Patient Not Found",
+            showError("Patient Not Found",
                     "No patient exists with ID: " + patientID);
             return;
         }
@@ -84,7 +99,7 @@ public class CareController {
     // Assign the least-loaded qualified staff member.
     private void assignStaff() {
         if (selectedPatient == null) {
-            window.errorDialog("Patient Error", "Select a patient first.");
+            showError("Patient Error", "Select a patient first.");
             return;
         }
 
@@ -99,11 +114,11 @@ public class CareController {
 
             selectedPatient.setAssignedStaffID(staff.getStaffId());
 
-            window.setSessionModified(true);
+            markSessionModified();
             refreshPatient();
 
         } catch (NoSuchElementException e) {
-            window.errorDialog("Assignment Error",
+            showError("Assignment Error",
                     "No qualified staff members are available.");
         }
     }
@@ -113,7 +128,7 @@ public class CareController {
         TreatmentRecord record = ad.roster.undoLastAssignmentRecord();
 
         if (record == null) {
-            window.errorDialog("Undo Error",
+            showError("Undo Error",
                     "There are no staff assignments to undo.");
             return;
         }
@@ -127,7 +142,7 @@ public class CareController {
             patient.setAssignedStaffID(null);
         }
 
-        window.setSessionModified(true);
+        markSessionModified();
 
         if (selectedPatient != null) {
             refreshPatient();
@@ -137,7 +152,7 @@ public class CareController {
     // Add a regular treatment to the selected patient's history.
     private void addTreatment() {
         if (selectedPatient == null) {
-            window.errorDialog("Patient Error", "Select a patient first.");
+            showError("Patient Error", "Select a patient first.");
             return;
         }
 
@@ -145,7 +160,7 @@ public class CareController {
         String staffID = panel.getPerformedBy();
 
         if (treatment.isEmpty() || staffID.isEmpty()) {
-            window.errorDialog("Missing Information",
+            showError("Missing Information",
                     "Enter a treatment and the staff member's ID.");
             return;
         }
@@ -153,7 +168,7 @@ public class CareController {
         StaffMember staff = ad.roster.findById(staffID);
 
         if (staff == null) {
-            window.errorDialog("Staff Error",
+            showError("Staff Error",
                     "No staff member exists with ID: " + staffID);
             return;
         }
@@ -164,14 +179,19 @@ public class CareController {
                 getTimestamp(),
                 staffID);
 
-        window.setSessionModified(true);
+        markSessionModified();
         refreshPatient();
     }
 
     // Discharge the selected patient.
     private void dischargePatient() {
         if (selectedPatient == null) {
-            window.errorDialog("Patient Error", "Select a patient first.");
+            showError("Patient Error", "Select a patient first.");
+            return;
+        }
+
+        // A graphical confirmation dialog requires a window.
+        if (window == null) {
             return;
         }
 
@@ -195,7 +215,7 @@ public class CareController {
         panel.setAssignedStaff("No staff assigned");
         panel.setPatientHistory("Patient discharged.");
 
-        window.setSessionModified(true);
+        markSessionModified();
     }
 
     // Generate the timestamp used for treatment records.
