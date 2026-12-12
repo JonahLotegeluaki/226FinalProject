@@ -34,7 +34,6 @@ public class PatientPanel extends JPanel {
     private TextBox insuranceIDBox;
     private TextBox roomBox;
     private JButton addPatientButton;
-    private JTextArea addPatientResultArea;
 
     public PatientPanel() {
         setLayout(new MigLayout("insets 5%, gap 10, fillx", "[50%][50%]"));
@@ -91,10 +90,6 @@ public class PatientPanel extends JPanel {
 
         addPatientButton = new JButton("Add Patient");
 
-        addPatientResultArea = new JTextArea(3, 40);
-        addPatientResultArea.setEnabled(false);
-        addPatientResultArea.setText("Patient add results\nPlaceholder");
-
         rightPanel.add(patientAddLabel);
         rightPanel.add(patientIDBox);
         rightPanel.add(firstNameBox);
@@ -106,7 +101,6 @@ public class PatientPanel extends JPanel {
         rightPanel.add(insuranceIDBox);
         rightPanel.add(roomBox);
         rightPanel.add(addPatientButton);
-        rightPanel.add(addPatientResultArea);
 
         add(leftPanel);
         add(rightPanel);
@@ -180,9 +174,5 @@ public class PatientPanel extends JPanel {
 
     public JButton getAddPatientButton() {
         return addPatientButton;
-    }
-
-    public JTextArea getAddPatientResultArea() {
-        return addPatientResultArea;
     }
 }

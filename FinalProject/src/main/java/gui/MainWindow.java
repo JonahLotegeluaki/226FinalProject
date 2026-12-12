@@ -185,7 +185,6 @@ public class MainWindow extends JFrame {
 
         if (res != JFileChooser.APPROVE_OPTION)
             return null;
-        }
 
         return fc.getSelectedFile().getAbsolutePath();
     }
@@ -205,9 +204,9 @@ public class MainWindow extends JFrame {
 
         if (res != JFileChooser.APPROVE_OPTION)
             return null;
-        }
 
         return fc.getSelectedFile().getAbsolutePath();
+
     }
 
     public void errorDialog(String title, String message) {
