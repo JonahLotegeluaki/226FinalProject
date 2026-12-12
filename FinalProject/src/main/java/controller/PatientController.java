@@ -3,6 +3,7 @@ package controller;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.time.LocalTime;
+import javax.swing.JOptionPane;
 import gui.MainWindow;
 import gui.PatientPanel;
 import patient.Patient;
@@ -10,7 +11,6 @@ import patient.PatientRegistry;
 import structures.AppData;
 
 public class PatientController {
-
     private MainWindow window;
 
     public PatientController(MainWindow window, PatientPanel panel, AppData ad) {
@@ -23,6 +23,26 @@ public class PatientController {
         panel.setAddPatientButtonActionListener(addActionListener(panel, ad));
     }
 
+    // Safely display an error message.
+    private void showError(String title, String message) {
+        if (window != null) {
+            window.errorDialog(title, message);
+        }
+    }
+
+    // Clears all patient input fields.
+    private void clearPatientFields(PatientPanel panel) {
+        panel.getPatientIDBox().setText("");
+        panel.getFirstNameBox().setText("");
+        panel.getLastNameBox().setText("");
+        panel.getTriageLevelBox().setText("");
+        panel.getAgeBox().setText("");
+        panel.getComplaintBox().setText("");
+        panel.getInsuranceIDBox().setText("");
+        panel.getRoomBox().setText("");
+        panel.getStageBox().setText("");
+    }
+
     // Creates the action listener for the search button
     private ActionListener searchActionListener(PatientPanel panel, AppData ad) {
         return new ActionListener() {
@@ -32,7 +52,8 @@ public class PatientController {
                 String id = panel.getPatientSearchID().trim();
 
                 if (ad.registry == null) {
-                    panel.setSearchResultText("Cannot find patient \"" + id + "\": Registry is empty");
+                    panel.setSearchResultText(
+                            "Cannot find patient \"" + id + "\": Registry is empty");
                     return;
                 }
 
@@ -78,7 +99,6 @@ public class PatientController {
             @Override
             public void actionPerformed(ActionEvent e) {
 
-                // Get values from the input fields
                 String patientID = panel.getPatientIDBox().getText().trim();
                 String firstName = panel.getFirstNameBox().getText().trim();
                 String lastName = panel.getLastNameBox().getText().trim();
@@ -89,7 +109,7 @@ public class PatientController {
                 String room = panel.getRoomBox().getText().trim();
                 String stage = panel.getStageBox().getText().trim();
 
-                // Check that all required fields are filled in
+                // Check required fields
                 if (patientID.isEmpty()
                         || firstName.isEmpty()
                         || lastName.isEmpty()
@@ -97,7 +117,7 @@ public class PatientController {
                         || complaint.isEmpty()
                         || triageLevel.isEmpty()) {
 
-                    window.errorDialog(
+                    showError(
                             "Missing Information",
                             "Please fill out all required (*) fields.");
                     return;
@@ -107,7 +127,6 @@ public class PatientController {
                     int triage = Integer.parseInt(triageLevel);
                     int patientAge = Integer.parseInt(age);
 
-                    // Create the new patient
                     Patient patient = new Patient(
                             patientID,
                             firstName,
@@ -120,35 +139,46 @@ public class PatientController {
                             LocalTime.now().getHour(),
                             insuranceID);
 
-                    // Initialize the registry if necessary
+                    // Initialize registry if necessary
                     if (ad.registry == null) {
                         ad.registry = new PatientRegistry();
                     }
 
-                    // Check for duplicate patient IDs
+                    // Check duplicate IDs
                     if (ad.registry.getPatientByID(patientID) != null) {
-                        window.errorDialog(
+                        showError(
                                 "Duplicate Patient",
                                 "The specified patient ID already exists.");
                         return;
                     }
 
-                    // Add the patient to the waiting room
+                    // Add patient to waiting room
                     if (!ad.waitingRoom.addPatient(patient)) {
-                        window.errorDialog(
+                        showError(
                                 "Triage Lane Full",
                                 "Triage lane " + patient.getTriageLevel() + " is full.");
                         return;
                     }
 
-                    // Add the patient to the registry
+                    // Add patient to registry
                     ad.registry.addPatient(patient);
 
-                    // Mark the session as modified
-                    window.setSessionModified(true);
+                    // Show success message when a GUI is available
+                    if (window != null) {
+                        JOptionPane.showMessageDialog(
+                                window,
+                                "Patient added successfully!",
+                                "Success",
+                                JOptionPane.INFORMATION_MESSAGE);
+
+                        window.setSessionModified(true);
+                    }
+
+                    // Clear fields after successful addition
+                    clearPatientFields(panel);
 
                 } catch (NumberFormatException ex) {
-                    window.errorDialog(
+                    showError(
                             "Invalid Input",
                             "Triage level and age must be valid numbers.");
                 }
