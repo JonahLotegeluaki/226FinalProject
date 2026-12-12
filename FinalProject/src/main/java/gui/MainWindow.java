@@ -4,7 +4,6 @@ package gui;
 import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import javax.swing.BoxLayout;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -15,8 +14,9 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.Timer;
-import javax.swing.UIManager;
 import javax.swing.filechooser.FileNameExtensionFilter;
+
+import net.miginfocom.swing.MigLayout;
 
 public class MainWindow extends JFrame {
 
@@ -41,27 +41,17 @@ public class MainWindow extends JFrame {
         this(timerFn, true);
     }
 
-    // Constructor that allows tests to hide the window and disable the timer
+    // Second constructor: allows tests to create the GUI without displaying it
     public MainWindow(Runnable timerFn, boolean showWindow) {
-
         sessionFilename = "[unsaved]";
         setTitle(sessionFilename + " <> Hospital Management");
         setSize(1000, 800);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Use a consistent look and feel across platforms
-        try {
-            UIManager.setLookAndFeel(
-                    "javax.swing.plaf.nimbus.NimbusLookAndFeel");
-        } catch (Exception e) {
-            System.err.printf(
-                    "Error occurred setting look and feel: %s\n",
-                    e.getMessage());
-        }
-
-        // Menu bar
+        // The menu bar
         menuBar = new JMenuBar();
 
+        // File menu
         JMenu fileMenu = new JMenu("File");
 
         openMenuItem = new JMenuItem("Open");
@@ -77,12 +67,18 @@ public class MainWindow extends JFrame {
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
 
-        setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
+        // Create a layout with a fixed size clock bar and fill the rest with content
+        setLayout(new MigLayout("insets 20 20 20 20, gap 10", "[grow, fill]",
+                "[]15[grow, fill]"));
 
         // Clock setup
         clockLabel = new JLabel();
         clockLabel.setFont(clockLabel.getFont().deriveFont(20f));
-        add(clockLabel);
+        JPanel clockPanel = new JPanel(new MigLayout("insets 0, fillx", "[grow, fill][450px!][grow, fill]"));
+        clockPanel.add(new JPanel(), "grow");
+        clockPanel.add(clockLabel, "growx");
+        clockPanel.add(new JPanel(), "grow");
+        add(clockPanel, "wrap");
 
         // Create dashboard and other panels
         dashboardPanel = new DashboardPanel();
@@ -97,18 +93,17 @@ public class MainWindow extends JFrame {
         tabs.addTab("Care", carePanel);
         tabs.addTab("Navigation", navigationPanel);
 
-        add(tabs);
+        add(tabs, "align center");
+        setVisible(true);
 
-        // Display window only when requested
+        // Display the window only when requested
         setVisible(showWindow);
 
-        // Update clock
-        DateTimeFormatter formatter =
-                DateTimeFormatter.ofPattern(
-                        "EEEE, MMMM d, yyyy  HH:mm:ss");
+        // Clock setup
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
+                "EEEE, MMMM d, yyyy  HH:mm:ss");
 
-        clockLabel.setText(
-                LocalDateTime.now().format(formatter));
+        clockLabel.setText(LocalDateTime.now().format(formatter));
 
         timer = new Timer(1000, e -> {
             clockLabel.setText(
@@ -176,23 +171,19 @@ public class MainWindow extends JFrame {
                 : null;
     }
 
-    // Open file chooser
+    // Called when Main wants a filename to open
     public String getFilenameOpen(String dialogTitle) {
         JFileChooser fc = new JFileChooser();
 
         fc.setDialogTitle(dialogTitle);
         fc.setAcceptAllFileFilterUsed(false);
-
         fc.addChoosableFileFilter(
-                new FileNameExtensionFilter(
-                        "JSON files (*.json)", "json"));
-
-        fc.setCurrentDirectory(
-                new File(System.getProperty("user.dir")));
+                new FileNameExtensionFilter("JSON files (*.json)", "json"));
+        fc.setCurrentDirectory(new File(System.getProperty("user.dir")));
 
         int res = fc.showOpenDialog(this);
 
-        if (res != JFileChooser.APPROVE_OPTION) {
+        if (res != JFileChooser.APPROVE_OPTION)
             return null;
         }
 
@@ -200,22 +191,19 @@ public class MainWindow extends JFrame {
     }
 
     // Save file chooser
+    // Called when Main wants a filename to save to
     public String getFilenameSave(String dialogTitle) {
         JFileChooser fc = new JFileChooser();
 
         fc.setDialogTitle(dialogTitle);
         fc.setAcceptAllFileFilterUsed(false);
-
         fc.addChoosableFileFilter(
-                new FileNameExtensionFilter(
-                        "JSON files (*.json)", "json"));
-
-        fc.setCurrentDirectory(
-                new File(System.getProperty("user.dir")));
+                new FileNameExtensionFilter("JSON files (*.json)", "json"));
+        fc.setCurrentDirectory(new File(System.getProperty("user.dir")));
 
         int res = fc.showSaveDialog(this);
 
-        if (res != JFileChooser.APPROVE_OPTION) {
+        if (res != JFileChooser.APPROVE_OPTION)
             return null;
         }
 
@@ -224,9 +212,6 @@ public class MainWindow extends JFrame {
 
     public void errorDialog(String title, String message) {
         JOptionPane.showMessageDialog(
-                this,
-                message,
-                title,
-                JOptionPane.ERROR_MESSAGE);
+                this, message, title, JOptionPane.ERROR_MESSAGE);
     }
 }
