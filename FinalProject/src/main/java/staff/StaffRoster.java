@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.TreeMap;
 import java.util.TreeSet;
+
 import hospital.TreatmentHistory;
 import hospital.TreatmentRecord;
 
@@ -162,5 +163,16 @@ public class StaffRoster {
 
         return doctors;
     }
+
+    // Return all staff members across every seniority tier.
+public List<StaffMember> getAllStaff() {
+    List<StaffMember> allStaff = new ArrayList<>();
+
+    for (Seniority seniority : Seniority.values()) {
+        allStaff.addAll(tiers.get(seniority));
+    }
+
+    return allStaff;
+}
 
 }

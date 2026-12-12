@@ -6,7 +6,9 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+
 import javax.swing.JOptionPane;
+
 import gui.DashboardPanel;
 import gui.MainWindow;
 import hospital.Appointment;
@@ -75,6 +77,8 @@ public class DashboardController {
 
         // Update upcoming appointments table
         updateAppointmentTable();
+        // Update staff workload information
+        updateStaffWorkload();
     }
 
     // Loads all residents and attending physicians into the dropdown
@@ -101,6 +105,52 @@ public class DashboardController {
             }
         }
     }
+
+   // Calculate staff workload statistics.
+private void updateStaffWorkload() {
+
+    if (ad.roster == null || ad.roster.size() == 0) {
+        panel.updateStaffOverview(0, "No staff members available.");
+        return;
+    }
+
+    List<StaffMember> staff = ad.roster.getAllStaff();
+
+    StaffMember highestLoad = staff.get(0);
+    StaffMember lowestLoad = staff.get(0);
+
+    int idleCount = 0;
+
+    for (StaffMember member : staff) {
+
+        int load = member.getCaseLoad();
+
+        if (load > highestLoad.getCaseLoad()) {
+            highestLoad = member;
+        }
+
+        if (load < lowestLoad.getCaseLoad()) {
+            lowestLoad = member;
+        }
+
+        if (load == 0) {
+            idleCount++;
+        }
+    }
+
+    String summary = String.format(
+            "Lowest load: %s, %d cases%n" +
+            "Highest load: %s, %d cases%n" +
+            "Idle: %d",
+            lowestLoad.getName(),
+            lowestLoad.getCaseLoad(),
+            highestLoad.getName(),
+            highestLoad.getCaseLoad(),
+            idleCount
+    );
+
+    panel.updateStaffOverview(staff.size(), summary);
+}
 
     // Adds a new appointment
     private void addAppointment() {

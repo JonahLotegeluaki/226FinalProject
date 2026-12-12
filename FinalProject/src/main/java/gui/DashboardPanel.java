@@ -3,6 +3,7 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridLayout;
+
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
@@ -16,6 +17,7 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+
 import staff.StaffMember;
 
 public class DashboardPanel extends JPanel {
@@ -179,6 +181,14 @@ public class DashboardPanel extends JPanel {
     public JTextArea getStaffArea() {
         return staffArea;
     }
+
+    public void updateStaffOverview(
+        int totalStaff,
+        String workloadSummary) {
+
+    staffLabel.setText("Total Staff: " + totalStaff);
+    staffArea.setText(workloadSummary);
+}
 
     // Appointment getters
     public String getAppointmentPatientID() {
