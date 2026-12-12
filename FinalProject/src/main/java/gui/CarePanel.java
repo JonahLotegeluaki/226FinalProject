@@ -207,6 +207,10 @@ public class CarePanel extends JPanel {
         historyArea.setText(result);
     }
 
+    public void setPerformedByText(String text) {
+        performedByBox.setText(text);
+    }
+
     // Button listeners
 
     public void setPatientSelectListener(ActionListener listener) {
@@ -245,52 +249,52 @@ public class CarePanel extends JPanel {
     }
 
     // Getters for GUI testing
-public TextBox getPatientIDBox() {
-    return patientIDBox;
-}
+    public TextBox getPatientIDBox() {
+        return patientIDBox;
+    }
 
-public JButton getPatientSelectButton() {
-    return patientSelectButton;
-}
+    public JButton getPatientSelectButton() {
+        return patientSelectButton;
+    }
 
-public JButton getAssignStaffButton() {
-    return assignStaffButton;
-}
+    public JButton getAssignStaffButton() {
+        return assignStaffButton;
+    }
 
-public JButton getUndoAssignmentButton() {
-    return undoAssignmentButton;
-}
+    public JButton getUndoAssignmentButton() {
+        return undoAssignmentButton;
+    }
 
-public JComboBox<Seniority> getSeniorityBox() {
-    return seniorityBox;
-}
+    public JComboBox<Seniority> getSeniorityBox() {
+        return seniorityBox;
+    }
 
-public JLabel getAssignedStaffLabel() {
-    return assignedStaffLabel;
-}
+    public JLabel getAssignedStaffLabel() {
+        return assignedStaffLabel;
+    }
 
-public JLabel getPatientNameLabel() {
-    return patientNameLabel;
-}
+    public JLabel getPatientNameLabel() {
+        return patientNameLabel;
+    }
 
-public JLabel getPatientStageLabel() {
-    return patientStageLabel;
-}
+    public JLabel getPatientStageLabel() {
+        return patientStageLabel;
+    }
 
-public JTextArea getHistoryArea() {
-    return historyArea;
-}
+    public JTextArea getHistoryArea() {
+        return historyArea;
+    }
 
-public TextBox getTreatmentBox() {
-    return treatmentBox;
-}
+    public TextBox getTreatmentBox() {
+        return treatmentBox;
+    }
 
-public TextBox getPerformedByBox() {
-    return performedByBox;
-}
+    public TextBox getPerformedByBox() {
+        return performedByBox;
+    }
 
-public JButton getAddTreatmentButton() {
-    return addTreatmentButton;
-}
+    public JButton getAddTreatmentButton() {
+        return addTreatmentButton;
+    }
 
 }

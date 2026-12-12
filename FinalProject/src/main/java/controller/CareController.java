@@ -94,6 +94,8 @@ public class CareController {
         panel.setPatientHistory(
                 ad.roster.displayHistoryForPatient(
                         selectedPatient.getPatientID()));
+
+        panel.setPerformedByText(staffID);
     }
 
     // Assign the least-loaded qualified staff member.
@@ -105,7 +107,6 @@ public class CareController {
 
         try {
             Seniority required = panel.getRequiredSeniority();
-
             StaffMember staff = ad.roster.assignTreatment(
                     selectedPatient.getPatientID(),
                     "Staff assigned",
@@ -113,10 +114,8 @@ public class CareController {
                     required);
 
             selectedPatient.setAssignedStaffID(staff.getStaffId());
-
             markSessionModified();
             refreshPatient();
-
         } catch (NoSuchElementException e) {
             showError("Assignment Error",
                     "No qualified staff members are available.");
