@@ -4,6 +4,7 @@ package controller;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.NoSuchElementException;
+
 import gui.CarePanel;
 import gui.MainWindow;
 import hospital.TreatmentRecord;
@@ -99,28 +100,43 @@ public class CareController {
     }
 
     // Assign the least-loaded qualified staff member.
-    private void assignStaff() {
-        if (selectedPatient == null) {
-            showError("Patient Error", "Select a patient first.");
-            return;
-        }
-
-        try {
-            Seniority required = panel.getRequiredSeniority();
-            StaffMember staff = ad.roster.assignTreatment(
-                    selectedPatient.getPatientID(),
-                    "Staff assigned",
-                    getTimestamp(),
-                    required);
-
-            selectedPatient.setAssignedStaffID(staff.getStaffId());
-            markSessionModified();
-            refreshPatient();
-        } catch (NoSuchElementException e) {
-            showError("Assignment Error",
-                    "No qualified staff members are available.");
-        }
+    
+private void assignStaff() {
+    if (selectedPatient == null) {
+        showError("Patient Error", "Select a patient first.");
+        return;
     }
+
+    // Prevent assigning multiple staff members to the same patient.
+    String existingStaffID = selectedPatient.getAssignedStaffID();
+
+    if (existingStaffID != null && !existingStaffID.isEmpty()) {
+        showError("Assignment Error",
+                "This patient already has an assigned staff member. "
+                + "Undo the current assignment before assigning someone else.");
+        return;
+    }
+
+    try {
+        Seniority required = panel.getRequiredSeniority();
+
+        StaffMember staff = ad.roster.assignTreatment(
+                selectedPatient.getPatientID(),
+                "Staff assigned",
+                getTimestamp(),
+                required);
+
+        selectedPatient.setAssignedStaffID(staff.getStaffId());
+
+        markSessionModified();
+        refreshPatient();
+
+    } catch (NoSuchElementException e) {
+        showError("Assignment Error",
+                "No qualified staff members are available.");
+    }
+}
+
 
     // Undo the most recent staff assignment.
     private void undoAssignment() {
