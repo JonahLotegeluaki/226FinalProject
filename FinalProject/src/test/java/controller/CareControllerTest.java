@@ -4,7 +4,6 @@ package controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -102,29 +101,35 @@ class CareControllerTest {
     }
 
     @Test
-    void assignStaffChoosesLeastLoaded() {
+void assignStaffChoosesLeastLoaded() {
 
-        StaffMember secondNurse = new StaffMember(
-                "S002", "Second Nurse", Seniority.NURSE
-        );
+    StaffMember secondNurse = new StaffMember(
+            "S002", "Second Nurse", Seniority.NURSE
+    );
 
-        ad.roster.addStaff(secondNurse);
+    ad.roster.addStaff(secondNurse);
 
-        panel.getPatientIDBox().setText("P001");
-        panel.getPatientSelectButton().doClick();
+    // Give S001 a higher workload before assigning the patient.
+    ad.roster.assignTreatment(
+            "P999",
+            "Existing assignment",
+            "2026-12-13 10:00",
+            Seniority.NURSE
+    );
 
-        panel.getSeniorityBox().setSelectedItem(Seniority.NURSE);
+    panel.getPatientIDBox().setText("P001");
+    panel.getPatientSelectButton().doClick();
 
-        panel.getAssignStaffButton().doClick();
+    panel.getSeniorityBox().setSelectedItem(Seniority.NURSE);
+    panel.getAssignStaffButton().doClick();
 
-        assertEquals("S001", patient.getAssignedStaffID());
+    // S002 should be selected because S001 already has a higher workload.
+    assertEquals("S002", patient.getAssignedStaffID());
 
-        panel.getAssignStaffButton().doClick();
+    assertEquals(1, nurse.getCaseLoad());
+    assertEquals(1, secondNurse.getCaseLoad());
+}
 
-        assertEquals("S002", patient.getAssignedStaffID());
-        assertEquals(1, nurse.getCaseLoad());
-        assertEquals(1, secondNurse.getCaseLoad());
-    }
 
     @Test
     void undoAssignmentThroughGUI() {
