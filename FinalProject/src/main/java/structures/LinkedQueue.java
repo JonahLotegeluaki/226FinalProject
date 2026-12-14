@@ -1,5 +1,8 @@
 package structures;
 
+import java.util.List;
+import java.util.ArrayList;
+
 public class LinkedQueue<T> {
     private class Node {
         private T data;
@@ -82,6 +85,19 @@ public class LinkedQueue<T> {
         appendNodesRecursively(front, sb);
         sb.append(']');
         return sb.toString();
+    }
+
+    public List<T> toList() {
+        List<T> result = new ArrayList<>();
+
+        Node current = front;
+
+        while (current != null) {
+            result.add(current.data);
+            current = current.next;
+        }
+
+        return result;
     }
 
     private void appendNodesRecursively(Node current, StringBuilder result) {

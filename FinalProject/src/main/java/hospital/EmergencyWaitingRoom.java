@@ -1,12 +1,16 @@
+
 package hospital;
+
+import java.util.List;
 
 import patient.Patient;
 import structures.LinkedQueue;
 
 public class EmergencyWaitingRoom {
-    private LinkedQueue<Patient>[] levels;
-
-    // Maximum capacity for each triage level
+    // Not saved, because its serialization doesn't work
+    private transient LinkedQueue<Patient>[] levels;
+    // Used by Gson for persistence
+    private Patient[][] savedLevels;
     private final int[] queueCapacity = { 3, 5, 10, 10 };
 
     @SuppressWarnings("unchecked")
@@ -54,9 +58,8 @@ public class EmergencyWaitingRoom {
 
     public int size() {
         int total = 0;
-        for (LinkedQueue<Patient> queue : levels) {
+        for (LinkedQueue<Patient> queue : levels)
             total += queue.size();
-        }
         return total;
     }
 
@@ -67,8 +70,34 @@ public class EmergencyWaitingRoom {
     }
 
     public void removeIfPresent(Patient p) {
-        for (LinkedQueue<Patient> q : levels) {
+        for (LinkedQueue<Patient> q : levels)
             q.remove(p);
+    }
+
+    // Convert queues into arrays before saving
+    public void prepareForSave() {
+        savedLevels = new Patient[levels.length][];
+        for (int i = 0; i < levels.length; i++) {
+            List<Patient> patients = levels[i].toList();
+            savedLevels[i] = patients.toArray(new Patient[0]);
         }
+    }
+
+    // Rebuild queues after loading
+    public void restoreAfterLoad() {
+        @SuppressWarnings("unchecked")
+        LinkedQueue<Patient>[] restored = new LinkedQueue[4];
+        levels = restored;
+        for (int i = 0; i < levels.length; i++)
+            levels[i] = new LinkedQueue<>();
+        if (savedLevels == null)
+            return;
+        for (int i = 0; i < levels.length && i < savedLevels.length; i++) {
+            if (savedLevels[i] == null)
+                continue;
+            for (Patient patient : savedLevels[i])
+                levels[i].enqueue(patient);
+        }
+        savedLevels = null;
     }
 }
