@@ -130,6 +130,10 @@ public class PatientController {
                 try {
                     int triage = Integer.parseInt(triageLevel);
                     int patientAge = Integer.parseInt(age);
+                    if (triage < 1 || triage > 4) {
+                        showError("Patient Add Error", "Only triage lanes between 1 and 4 are allowed.");
+                        return;
+                    }
 
                     Patient patient = new Patient(
                             patientID,
@@ -150,9 +154,7 @@ public class PatientController {
 
                     // Check duplicate IDs
                     if (ad.registry.getPatientByID(patientID) != null) {
-                        showError(
-                                "Duplicate Patient",
-                                "The specified patient ID already exists.");
+                        showError("Duplicate Patient", "The specified patient ID already exists.");
                         return;
                     }
 
@@ -160,7 +162,7 @@ public class PatientController {
                     if (!ad.waitingRoom.addPatient(patient)) {
                         showError(
                                 "Triage Lane Full",
-                                "Triage lane " + patient.getTriageLevel() + " is full.");
+                                "Triage lane " + triage + " is full.");
                         return;
                     }
 
