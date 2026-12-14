@@ -10,7 +10,6 @@ import com.google.gson.Gson;
 
 import hospital.Appointment;
 import hospital.EmergencyWaitingRoom;
-import patient.Patient;
 import patient.PatientRegistry;
 import staff.StaffRoster;
 
