@@ -173,4 +173,8 @@ public class PatientPanel extends JPanel {
     public JButton getAddPatientButton() {
         return addPatientButton;
     }
+
+    public void setRegistrySize(int size) {
+        registrySizeLabel.setText(String.format("Registry: %d patients", size));
+    }
 }

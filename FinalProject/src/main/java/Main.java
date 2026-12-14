@@ -1,3 +1,4 @@
+import java.awt.Component;
 import java.io.IOException;
 import javax.swing.UIManager;
 import controller.CareController;
@@ -50,8 +51,11 @@ public class Main {
 
         // Update the dashboard whenever it is switched to
         window.getTabs().addChangeListener(e -> {
-            if (window.getTabs().getSelectedComponent() == window.getPanel(0))
+            Component tab = window.getTabs().getSelectedComponent();
+            if (tab == window.getPanel(0))
                 ctDasboard.updateDashboard();
+            else if (tab == window.getPanel(1))
+                ctPatient.updateRegistryCount();
         });
 
         // Create controllers

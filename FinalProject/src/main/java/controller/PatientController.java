@@ -12,15 +12,19 @@ import structures.AppData;
 
 public class PatientController {
     private MainWindow window;
+    private PatientPanel panel;
+    private AppData ad;
 
     public PatientController(MainWindow window, PatientPanel panel, AppData ad) {
         this.window = window;
+        this.panel = panel;
+        this.ad = ad;
 
         // Set up patient search
-        panel.setSearchButtonActionListener(searchActionListener(panel, ad));
+        this.panel.setSearchButtonActionListener(searchActionListener());
 
         // Set up patient adding
-        panel.setAddPatientButtonActionListener(addActionListener(panel, ad));
+        this.panel.setAddPatientButtonActionListener(addActionListener());
     }
 
     // Safely display an error message.
@@ -31,20 +35,20 @@ public class PatientController {
     }
 
     // Clears all patient input fields.
-    private void clearPatientFields(PatientPanel panel) {
-        panel.getPatientIDBox().setText("");
-        panel.getFirstNameBox().setText("");
-        panel.getLastNameBox().setText("");
-        panel.getTriageLevelBox().setText("");
-        panel.getAgeBox().setText("");
-        panel.getComplaintBox().setText("");
-        panel.getInsuranceIDBox().setText("");
-        panel.getRoomBox().setText("");
-        panel.getStageBox().setText("");
+    private void clearPatientFields() {
+        this.panel.getPatientIDBox().setText("");
+        this.panel.getFirstNameBox().setText("");
+        this.panel.getLastNameBox().setText("");
+        this.panel.getTriageLevelBox().setText("");
+        this.panel.getAgeBox().setText("");
+        this.panel.getComplaintBox().setText("");
+        this.panel.getInsuranceIDBox().setText("");
+        this.panel.getRoomBox().setText("");
+        this.panel.getStageBox().setText("");
     }
 
     // Creates the action listener for the search button
-    private ActionListener searchActionListener(PatientPanel panel, AppData ad) {
+    private ActionListener searchActionListener() {
         return new ActionListener() {
 
             @Override
@@ -93,7 +97,7 @@ public class PatientController {
     }
 
     // Creates the action listener for adding a patient
-    private ActionListener addActionListener(PatientPanel panel, AppData ad) {
+    private ActionListener addActionListener() {
         return new ActionListener() {
 
             @Override
@@ -175,8 +179,9 @@ public class PatientController {
                     }
 
                     // Clear fields after successful addition
-                    clearPatientFields(panel);
-
+                    clearPatientFields();
+                    // Update the registry size label
+                    updateRegistryCount();
                 } catch (NumberFormatException ex) {
                     showError(
                             "Invalid Input",
@@ -184,5 +189,9 @@ public class PatientController {
                 }
             }
         };
+    }
+
+    public void updateRegistryCount() {
+        panel.setRegistrySize(ad.registry.getPatientRegistry().length);
     }
 }
