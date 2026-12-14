@@ -3,6 +3,7 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridLayout;
+import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -18,6 +19,7 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
+import net.miginfocom.swing.MigLayout;
 import staff.StaffMember;
 
 public class DashboardPanel extends JPanel {
@@ -29,6 +31,7 @@ public class DashboardPanel extends JPanel {
     // Staff overview
     private JLabel staffLabel;
     private JTextArea staffArea;
+    private JButton staffUrgentAssignButton;
 
     // Appointment entry
     private JTextField patientIDField;
@@ -63,18 +66,19 @@ public class DashboardPanel extends JPanel {
         leftPanel.add(new JScrollPane(waitingRoomArea));
 
         JPanel rightPanel = new JPanel();
-        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        rightPanel.setLayout(new MigLayout("insets 5, gap 5, wrap 1", "[grow, fill]"));
 
         staffLabel = new JLabel("Total Staff: 0");
-        staffArea = new JTextArea(5, 20);
+        staffArea = new JTextArea(3, 20);
         staffArea.setEditable(false);
         staffArea.setText(
                 "Lowest load: \"\", 0\n" +
                         "Highest load: \"\", 0\n" +
                         "Idle: 0");
-
+        staffUrgentAssignButton = new JButton("Assign Staff to Most Urgent Case");
         rightPanel.add(staffLabel);
         rightPanel.add(new JScrollPane(staffArea));
+        rightPanel.add(staffUrgentAssignButton);
 
         overviewPanel.add(leftPanel);
         overviewPanel.add(rightPanel);
@@ -183,12 +187,12 @@ public class DashboardPanel extends JPanel {
     }
 
     public void updateStaffOverview(
-        int totalStaff,
-        String workloadSummary) {
+            int totalStaff,
+            String workloadSummary) {
 
-    staffLabel.setText("Total Staff: " + totalStaff);
-    staffArea.setText(workloadSummary);
-}
+        staffLabel.setText("Total Staff: " + totalStaff);
+        staffArea.setText(workloadSummary);
+    }
 
     // Appointment getters
     public String getAppointmentPatientID() {
@@ -239,13 +243,9 @@ public class DashboardPanel extends JPanel {
         appointmentTableModel.setRowCount(0);
     }
 
-    public void setAddAppointmentListener(
-            java.awt.event.ActionListener listener) {
-
-        for (java.awt.event.ActionListener oldListener : addAppointmentButton.getActionListeners()) {
+    public void setAddAppointmentListener(ActionListener listener) {
+        for (ActionListener oldListener : addAppointmentButton.getActionListeners())
             addAppointmentButton.removeActionListener(oldListener);
-        }
-
         addAppointmentButton.addActionListener(listener);
     }
 
@@ -263,5 +263,11 @@ public class DashboardPanel extends JPanel {
 
     public JTable getAppointmentTable() {
         return appointmentTable;
+    }
+
+    public void setUrgentAssignListenet(ActionListener listener) {
+        for (ActionListener old : staffUrgentAssignButton.getActionListeners())
+            staffUrgentAssignButton.removeActionListener(old);
+        staffUrgentAssignButton.addActionListener(listener);
     }
 }
