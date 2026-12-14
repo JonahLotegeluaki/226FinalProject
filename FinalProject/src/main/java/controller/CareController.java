@@ -102,48 +102,28 @@ public class CareController {
             return;
         }
 
+        // Prevent assigning multiple staff members to the same patient
+        String existingStaffID = selectedPatient.getAssignedStaffID();
+        if (existingStaffID != null && !existingStaffID.isEmpty()) {
+            showError("Assignment Error",
+                    "This patient already has an assigned staff member.\nUndo the current assignment before assigning someone else.");
+            return;
+        }
+
+        // Search for an eligible staff member
         try {
             Seniority required = panel.getRequiredSeniority();
+            // Assign a member
             StaffMember staff = ad.roster.assignTreatment(
                     selectedPatient.getPatientID(),
                     "Staff assigned",
                     getTimestamp(),
                     required);
-
             selectedPatient.setAssignedStaffID(staff.getStaffId());
             markSessionModified();
             refreshPatient();
             // This patient has been served, remove them from the waiting room
             ad.waitingRoom.removeIfPresent(selectedPatient);
-        } catch (NoSuchElementException e) {
-            showError("Assignment Error",
-                    "No qualified staff members are available.");
-        }
-
-        // Prevent assigning multiple staff members to the same patient.
-        String existingStaffID = selectedPatient.getAssignedStaffID();
-
-        if (existingStaffID != null && !existingStaffID.isEmpty()) {
-            showError("Assignment Error",
-                    "This patient already has an assigned staff member. "
-                            + "Undo the current assignment before assigning someone else.");
-            return;
-        }
-
-        try {
-            Seniority required = panel.getRequiredSeniority();
-
-            StaffMember staff = ad.roster.assignTreatment(
-                    selectedPatient.getPatientID(),
-                    "Staff assigned",
-                    getTimestamp(),
-                    required);
-
-            selectedPatient.setAssignedStaffID(staff.getStaffId());
-
-            markSessionModified();
-            refreshPatient();
-
         } catch (NoSuchElementException e) {
             showError("Assignment Error",
                     "No qualified staff members are available.");
