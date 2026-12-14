@@ -45,7 +45,7 @@ public class MainWindow extends JFrame {
     public MainWindow(Runnable timerFn, boolean showWindow) {
         sessionFilename = "[unsaved]";
         setTitle(sessionFilename + " <> Hospital Management");
-        setSize(1000, 800);
+        setSize(1400, 1000);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         // The menu bar

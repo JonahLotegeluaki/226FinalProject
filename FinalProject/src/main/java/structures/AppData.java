@@ -5,11 +5,13 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.google.gson.Gson;
+
 import hospital.Appointment;
 import hospital.EmergencyWaitingRoom;
 import patient.PatientRegistry;
 import staff.StaffRoster;
-import com.google.gson.Gson;
 
 public class AppData {
     public PatientRegistry registry;
@@ -29,13 +31,18 @@ public class AppData {
     public static AppData loadFromFile(String filename) throws IOException {
         Gson gson = new Gson();
         try (FileReader r = new FileReader(filename)) {
-            return gson.fromJson(r, AppData.class);
+            AppData data = gson.fromJson(r, AppData.class);
+            if (data.waitingRoom != null)
+                data.waitingRoom.restoreAfterLoad();
+            return data;
         }
     }
 
-    // Saves AppData to a file
     public static boolean writeToFile(AppData data, String filename) throws IOException {
         Gson gson = new Gson();
+        // Convert linked queues into serializable Patient arrays
+        if (data.waitingRoom != null)
+            data.waitingRoom.prepareForSave();
         try (FileWriter w = new FileWriter(filename)) {
             gson.toJson(data, w);
         }

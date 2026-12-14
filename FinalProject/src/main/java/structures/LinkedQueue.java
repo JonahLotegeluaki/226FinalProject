@@ -1,5 +1,8 @@
 package structures;
 
+import java.util.List;
+import java.util.ArrayList;
+
 public class LinkedQueue<T> {
     private class Node {
         private T data;
@@ -84,6 +87,19 @@ public class LinkedQueue<T> {
         return sb.toString();
     }
 
+    public List<T> toList() {
+        List<T> result = new ArrayList<>();
+
+        Node current = front;
+
+        while (current != null) {
+            result.add(current.data);
+            current = current.next;
+        }
+
+        return result;
+    }
+
     private void appendNodesRecursively(Node current, StringBuilder result) {
         if (current == null)
             return;
@@ -92,5 +108,40 @@ public class LinkedQueue<T> {
                 current.data.toString()));
         appendNodesRecursively(current.next, result);
 
+    }
+
+    // Excise a certain node from the queue
+    public boolean remove(T item) {
+        if (isEmpty() || item == null)
+            return false;
+
+        Node current = front;
+        Node previous = null;
+        while (current != null) {
+            if (current.data.equals(item)) {
+                // Removing the front node
+                if (previous == null) {
+                    front = current.next;
+                } else {
+                    previous.next = current.next;
+                }
+
+                // Removing the rear node
+                if (current == rear) {
+                    rear = previous;
+                }
+                size--;
+
+                // Ensure both pointers are null if queue is empty
+                if (size == 0) {
+                    front = null;
+                    rear = null;
+                }
+                return true;
+            }
+            previous = current;
+            current = current.next;
+        }
+        return false;
     }
 }

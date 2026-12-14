@@ -49,4 +49,65 @@ class EmergencyWaitingRoomTest {
         return new Patient(patientID, "Test", "Patient", 30, "Checkup", triageLevel,
                 "Waiting", "ER-001", 9, "INS-001");
     }
+
+    @Test
+    public void testRemovePatientFromQueue() {
+        EmergencyWaitingRoom room = new EmergencyWaitingRoom();
+
+        Patient p1 = patient("P01", 2);
+        Patient p2 = patient("P02", 2);
+        Patient p3 = patient("P03", 2);
+
+        room.addPatient(p1);
+        room.addPatient(p2);
+        room.addPatient(p3);
+        room.removeIfPresent(p2);
+
+        assertEquals(2, room.size());
+        assertEquals(2, room.queueLevelSize(2));
+
+        assertSame(p1, room.nextPatient());
+        assertSame(p3, room.nextPatient());
+        assertTrue(room.isEmpty());
+    }
+
+    @Test
+    public void testRemovePatientFromDifferentLevels() {
+        EmergencyWaitingRoom room = new EmergencyWaitingRoom();
+
+        Patient p1 = patient("P01", 1);
+        Patient p2 = patient("P02", 2);
+        Patient p3 = patient("P03", 3);
+
+        room.addPatient(p1);
+        room.addPatient(p2);
+        room.addPatient(p3);
+
+        room.removeIfPresent(p2);
+
+        assertEquals(2, room.size());
+        assertEquals(1, room.queueLevelSize(1));
+        assertEquals(0, room.queueLevelSize(2));
+        assertEquals(1, room.queueLevelSize(3));
+
+        assertSame(p1, room.nextPatient());
+        assertSame(p3, room.nextPatient());
+        assertTrue(room.isEmpty());
+    }
+
+    @Test
+    public void testRemoveNonexistentPatient() {
+        EmergencyWaitingRoom room = new EmergencyWaitingRoom();
+
+        Patient p1 = patient("P01", 2);
+        Patient p2 = patient("P02", 2);
+
+        room.addPatient(p1);
+        room.removeIfPresent(p2);
+
+        assertEquals(1, room.size());
+        assertEquals(1, room.queueLevelSize(2));
+        assertSame(p1, room.nextPatient());
+        assertTrue(room.isEmpty());
+    }
 }
