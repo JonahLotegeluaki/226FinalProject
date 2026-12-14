@@ -14,6 +14,7 @@ import gui.MainWindow;
 import hospital.Appointment;
 import hospital.EmergencyWaitingRoom;
 import patient.Patient;
+import staff.Seniority;
 import staff.StaffMember;
 import structures.AppData;
 
@@ -24,11 +25,9 @@ public class DashboardController {
     private MainWindow window;
 
     private final DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-
     private final DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a");
 
     public DashboardController(MainWindow window, DashboardPanel panel, AppData data) {
-
         if (panel == null) {
             throw new IllegalArgumentException("Dashboard panel cannot be null.");
         }
@@ -37,8 +36,9 @@ public class DashboardController {
         this.panel = panel;
         this.ad = data;
 
-        // Set up the appointment button
+        // Set up buttons
         panel.setAddAppointmentListener(e -> addAppointment());
+        panel.setUrgentAssignListenet(e -> assignUrgent());
 
         updateDashboard();
     }
@@ -106,51 +106,50 @@ public class DashboardController {
         }
     }
 
-   // Calculate staff workload statistics.
-private void updateStaffWorkload() {
+    // Calculate staff workload statistics.
+    private void updateStaffWorkload() {
 
-    if (ad.roster == null || ad.roster.size() == 0) {
-        panel.updateStaffOverview(0, "No staff members available.");
-        return;
+        if (ad.roster == null || ad.roster.size() == 0) {
+            panel.updateStaffOverview(0, "No staff members available.");
+            return;
+        }
+
+        List<StaffMember> staff = ad.roster.getAllStaff();
+
+        StaffMember highestLoad = staff.get(0);
+        StaffMember lowestLoad = staff.get(0);
+
+        int idleCount = 0;
+
+        for (StaffMember member : staff) {
+
+            int load = member.getCaseLoad();
+
+            if (load > highestLoad.getCaseLoad()) {
+                highestLoad = member;
+            }
+
+            if (load < lowestLoad.getCaseLoad()) {
+                lowestLoad = member;
+            }
+
+            if (load == 0) {
+                idleCount++;
+            }
+        }
+
+        String summary = String.format(
+                "Lowest load: %s, %d cases%n" +
+                        "Highest load: %s, %d cases%n" +
+                        "Idle: %d",
+                lowestLoad.getName(),
+                lowestLoad.getCaseLoad(),
+                highestLoad.getName(),
+                highestLoad.getCaseLoad(),
+                idleCount);
+
+        panel.updateStaffOverview(staff.size(), summary);
     }
-
-    List<StaffMember> staff = ad.roster.getAllStaff();
-
-    StaffMember highestLoad = staff.get(0);
-    StaffMember lowestLoad = staff.get(0);
-
-    int idleCount = 0;
-
-    for (StaffMember member : staff) {
-
-        int load = member.getCaseLoad();
-
-        if (load > highestLoad.getCaseLoad()) {
-            highestLoad = member;
-        }
-
-        if (load < lowestLoad.getCaseLoad()) {
-            lowestLoad = member;
-        }
-
-        if (load == 0) {
-            idleCount++;
-        }
-    }
-
-    String summary = String.format(
-            "Lowest load: %s, %d cases%n" +
-            "Highest load: %s, %d cases%n" +
-            "Idle: %d",
-            lowestLoad.getName(),
-            lowestLoad.getCaseLoad(),
-            highestLoad.getName(),
-            highestLoad.getCaseLoad(),
-            idleCount
-    );
-
-    panel.updateStaffOverview(staff.size(), summary);
-}
 
     // Adds a new appointment
     private void addAppointment() {
@@ -310,5 +309,23 @@ private void updateStaffWorkload() {
                     formattedDate,
                     confirmation);
         }
+    }
+
+    private void assignUrgent() {
+        // Get the next patient
+        Patient p = ad.waitingRoom.nextPatient();
+        if (p == null)
+            return;
+        // Remove them from the waiting room
+        ad.waitingRoom.removeIfPresent(p);
+        // Assign them a staff member
+        // Assumees the requred experience because it's normally chosen by the user.
+        // Uses only attending for triage 1, resident for 2, etc.
+        ad.roster.assignTreatment(
+                p.getPatientID(),
+                "Assign Staff",
+                LocalDateTime.now().format(
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
+                Seniority.values()[p.getTriageLevel() - 1]);
     }
 }
