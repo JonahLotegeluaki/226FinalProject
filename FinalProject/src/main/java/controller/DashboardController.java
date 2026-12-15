@@ -312,20 +312,50 @@ public class DashboardController {
     }
 
     private void assignUrgent() {
-        // Get the next patient
+        // Get the most urgent patient
         Patient p = ad.waitingRoom.nextPatient();
+
         if (p == null)
             return;
-        // Remove them from the waiting room
-        ad.waitingRoom.removeIfPresent(p);
-        // Assign them a staff member
-        // Assumees the requred experience because it's normally chosen by the user.
-        // Uses only attending for triage 1, resident for 2, etc.
-        ad.roster.assignTreatment(
-                p.getPatientID(),
-                "Assign Staff",
-                LocalDateTime.now().format(
-                        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
-                Seniority.values()[p.getTriageLevel() - 1]);
+
+        // Get the patient directly from the registry
+        Patient patient = ad.registry.getPatientByID(p.getPatientID());
+
+        if (patient == null)
+            return;
+
+        // Prevent duplicate staff assignments
+        String existingStaffID = patient.getAssignedStaffID();
+
+        if (existingStaffID != null && !existingStaffID.isEmpty()) {
+            JOptionPane.showMessageDialog(panel,
+                    "This patient already has an assigned staff member.");
+            updateDashboard();
+            return;
+        }
+
+        try {
+            // Assign a qualified staff member
+            StaffMember staff = ad.roster.assignTreatment(
+                    patient.getPatientID(),
+                    "Staff assigned",
+                    LocalDateTime.now().format(inputFormatter),
+                    Seniority.values()[4 - patient.getTriageLevel()]);
+
+            // Update the patient's assigned staff ID
+            patient.setAssignedStaffID(staff.getStaffId());
+
+            window.setSessionModified(true);
+            updateDashboard();
+
+        } catch (java.util.NoSuchElementException e) {
+            // Return the patient to the waiting room if assignment fails
+            ad.waitingRoom.addPatient(p);
+
+            JOptionPane.showMessageDialog(panel,
+                    "No qualified staff members are available.");
+
+            updateDashboard();
+        }
     }
 }
