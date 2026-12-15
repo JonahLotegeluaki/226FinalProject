@@ -2,8 +2,12 @@ package hospital;
 
 import structures.LinkedStack;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class TreatmentHistory {
-    private LinkedStack<TreatmentRecord> allRecords;
+    private transient LinkedStack<TreatmentRecord> allRecords;
+    private List<TreatmentRecord> savedRecords = new ArrayList<>();
 
     public TreatmentHistory() {
         allRecords = new LinkedStack<>();
@@ -83,5 +87,21 @@ public class TreatmentHistory {
         }
 
         return assignmentToRemove;
+    }
+
+
+    public void prepareForSave() {
+    savedRecords = allRecords.toList();
+    }
+
+    public void restoreAfterLoad() {
+        allRecords = new LinkedStack<>();
+
+        if (savedRecords == null)
+            return;
+
+        for (int i = savedRecords.size() - 1; i >= 0; i--) {
+            allRecords.push(savedRecords.get(i));
+        }
     }
 }

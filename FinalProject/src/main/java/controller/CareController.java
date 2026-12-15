@@ -134,12 +134,35 @@ public class CareController {
     private void undoAssignment() {
         TreatmentRecord record = ad.roster.undoLastAssignmentRecord();
 
+        // If no assignment record exists, check the selected patient.
         if (record == null) {
-            showError("Undo Error",
-                    "There are no staff assignments to undo.");
+            if (selectedPatient == null) {
+                showError("Undo Error", "Select a patient first.");
+                return;
+            }
+
+            String staffID = selectedPatient.getAssignedStaffID();
+
+            if (staffID == null || staffID.isEmpty()) {
+                showError("Undo Error",
+                        "There are no staff assignments to undo.");
+                return;
+            }
+
+            StaffMember staff = ad.roster.findById(staffID);
+
+            if (staff != null) {
+                ad.roster.release(staff);
+            }
+
+            selectedPatient.setAssignedStaffID(null);
+
+            markSessionModified();
+            refreshPatient();
             return;
         }
 
+        // Undo an assignment normally when a record exists.
         Patient patient = ad.registry == null
                 ? null
                 : ad.registry.getPatientByID(record.getPatientID());
@@ -150,10 +173,7 @@ public class CareController {
         }
 
         markSessionModified();
-
-        if (selectedPatient != null) {
-            refreshPatient();
-        }
+        refreshPatient();
     }
 
     // Add a regular treatment to the selected patient's history.

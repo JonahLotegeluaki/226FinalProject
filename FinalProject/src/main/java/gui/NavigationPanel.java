@@ -83,9 +83,16 @@ public class NavigationPanel extends JPanel {
         mapPanel.setBorder(
                 BorderFactory.createTitledBorder("Hospital Map"));
 
+        ImageIcon mapIcon = new ImageIcon(
+        getClass().getResource("/hospitalMap.png"));
+
+        Image scaledMap = mapIcon.getImage().getScaledInstance(
+                750, -1, Image.SCALE_SMOOTH);
+
         JLabel mapLabel = new JLabel(
-                "Hospital Map (Coming Soon)",
+                new ImageIcon(scaledMap),
                 SwingConstants.CENTER);
+
         mapPanel.add(mapLabel, BorderLayout.CENTER);
 
         // Add sections to the navigation panel

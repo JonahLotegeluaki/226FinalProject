@@ -30,22 +30,35 @@ public class AppData {
     // Expects a JSON file to contain data for an 'AppData'
     public static AppData loadFromFile(String filename) throws IOException {
         Gson gson = new Gson();
+
         try (FileReader r = new FileReader(filename)) {
             AppData data = gson.fromJson(r, AppData.class);
+
             if (data.waitingRoom != null)
                 data.waitingRoom.restoreAfterLoad();
+
+            if (data.roster != null)
+                data.roster.restoreAfterLoad();
+
             return data;
         }
     }
 
-    public static boolean writeToFile(AppData data, String filename) throws IOException {
+    public static boolean writeToFile(AppData data, String filename)
+            throws IOException {
+
         Gson gson = new Gson();
-        // Convert linked queues into serializable Patient arrays
+
         if (data.waitingRoom != null)
             data.waitingRoom.prepareForSave();
+
+        if (data.roster != null)
+            data.roster.prepareForSave();
+
         try (FileWriter w = new FileWriter(filename)) {
             gson.toJson(data, w);
         }
+
         return true;
     }
 }

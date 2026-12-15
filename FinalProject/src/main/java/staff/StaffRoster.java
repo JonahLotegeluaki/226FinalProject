@@ -165,14 +165,22 @@ public class StaffRoster {
     }
 
     // Return all staff members across every seniority tier.
-public List<StaffMember> getAllStaff() {
-    List<StaffMember> allStaff = new ArrayList<>();
+    public List<StaffMember> getAllStaff() {
+        List<StaffMember> allStaff = new ArrayList<>();
 
-    for (Seniority seniority : Seniority.values()) {
-        allStaff.addAll(tiers.get(seniority));
+        for (Seniority seniority : Seniority.values()) {
+            allStaff.addAll(tiers.get(seniority));
+        }
+
+        return allStaff;
     }
 
-    return allStaff;
-}
+    public void prepareForSave() {
+        history.prepareForSave();
+    }
+
+    public void restoreAfterLoad() {
+        history.restoreAfterLoad();
+    }
 
 }
