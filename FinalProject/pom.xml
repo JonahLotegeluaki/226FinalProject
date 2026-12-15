@@ -24,6 +24,7 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+        
 
         <!-- JUnit 5 Jupiter Engine for running tests -->
         <dependency>
